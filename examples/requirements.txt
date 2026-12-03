@@ -1,0 +1,4 @@
+# Only for the optional examples 06 and 07; PyM3DS and examples 01-05 need none of these.
+#     pip install -r requirements.txt
+open3d          # 06_visualize_point_cloud.py
+opencv-python   # 07_live_view.py

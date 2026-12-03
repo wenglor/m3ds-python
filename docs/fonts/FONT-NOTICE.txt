@@ -1,0 +1,31 @@
+Doc Sans - the text font of the wenglor documentation pages
+============================================================
+
+The files docsans-regular.woff2, docsans-italic.woff2, docsans-bold.woff2 and
+docsans-bolditalic.woff2 are a MODIFIED VERSION of the font TeX Gyre Heros 2.004.
+
+Original work
+  TeX Gyre Heros, version 2.004
+  Copyright 2007--2009 for TeX Gyre extensions by B. Jackowski and J.M. Nowacki
+  (on behalf of TeX Users Groups). Vietnamese characters were added by Han The Thanh.
+  Based on URW Nimbus Sans L, released by URW++ Design and Development Inc. under the GUST Font License.
+  Licence: GUST Font License (GUST-FONT-LICENSE.txt), an instance of the LaTeX Project Public
+  License 1.3c (https://www.latex-project.org/lppl.txt).
+  The unmodified original is available from
+  https://www.gust.org.pl/projects/e-foundry/tex-gyre/heros  (also on CTAN: fonts/tex-gyre)
+
+Changes made
+  - Subset: the characters of the Unicode Private Use Area (U+E000-U+F8FF) were removed;
+    every other character and all OpenType layout features are kept.
+  - Converted from OpenType (CFF) to WOFF2.
+  - Renamed, as the GUST Font License requests for modified versions: family "Doc Sans",
+    PostScript names DocSans-Regular / -Italic / -Bold / -BoldItalic, file names docsans-*.woff2.
+    Name ID 10 inside each font states the same.
+  - Copyright and licence notices inside the fonts are unchanged.
+  The changes are made by scripts/build_fonts.py of the document-wenglor skill and can be repeated
+  from the original OTF files.
+
+Licence of this modified version
+  GUST Font License, unchanged (GUST-FONT-LICENSE.txt). README-TeX-Gyre-Heros.txt and
+  MANIFEST-TeX-Gyre-Heros.txt are the original documentation of TeX Gyre Heros; the font and file
+  names listed in the manifest are the original names, not the names used here.

@@ -1,0 +1,13 @@
+# Native SDK binaries: never apply CRLF/text conversion, never store as symlinks.
+PyM3DS/m3ds/lib/vendor/** binary
+*.dll binary
+*.so binary
+*.so.* binary
+
+# Left out of `git archive`, i.e. the per-release snapshot published to the public GitHub repo:
+# internal AI-tooling notes that reference the superproject, Jenkins and Nexus.
+/CLAUDE.md export-ignore
+/.claude export-ignore
+
+# Documentation sources and review decisions: only the generated page in docs/ is published (GitHub Pages).
+/doc-src export-ignore

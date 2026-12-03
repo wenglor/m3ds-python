@@ -1,0 +1,71 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Distribution / packaging / build
+build/
+dist/
+sdist/
+downloads/
+develop-eggs/
+.eggs/
+*.egg
+*.egg-info/
+.installed.cfg
+*.tar.gz
+artifacts/
+cache/
+
+# Test / coverage / reports / logs
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+TestReports/
+Report/
+SensorLogs/
+*.log
+
+# Environment / tooling
+.env
+.python-version
+
+# IDEs
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Native SDK binaries -------------------------------------------------
+# Never tracked: the superproject's deploy step vendors the CI-built binary into
+# PyM3DS/m3ds/lib/vendor/ when it builds the wheels.
+*.so
+*.dll
+*.dll.*
+# The SDK licenses, copied in by the same deploy step.
+PyM3DS/licenses/
+
+# --- PyM3DS repo specifics ----------------------------------------------
+# Legacy scratch copy of the SDK libs/headers at the repo root; the tracked,
+# authoritative copies live under PyM3DS/m3ds/lib/.
+/lib/
+# The typed command mixin is generated at build/install time
+# (tools/generate_commands.py) and must not be committed.
+PyM3DS/m3ds/_generated/commands.py
+# Dependency lock is intentionally not tracked; each environment resolves it
+# from pyproject.toml.
+poetry.lock

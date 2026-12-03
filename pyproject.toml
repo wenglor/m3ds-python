@@ -1,0 +1,56 @@
+[project]
+name = "PyM3DS"
+version = "1.0.0.1"
+description = "A python wrapper library for wenglor M3DS sensor SDK"
+authors = [
+    { name = "Abhishek Bawkar" }
+]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10,<4.0"
+dependencies = [
+    "numpy (>=1.21.3,<3)",
+    "packaging (>=26.0,<27.0)",
+]
+
+[tool.poetry]
+packages = [
+    { include = "PyM3DS" }
+]
+include = [
+    { path = "PyM3DS/m3ds/lib/vendor/**/*", format = ["wheel", "sdist"] },
+    { path = "PyM3DS/m3ds/_generated/commands.py", format = ["wheel", "sdist"] },
+    { path = "PyM3DS/py.typed", format = ["wheel", "sdist"] },
+    { path = "PyM3DS/licenses/**/*", format = ["wheel", "sdist"] },
+]
+
+# Regenerates PyM3DS/m3ds/_generated/commands.py on `poetry install` and `poetry build`.
+[tool.poetry.build]
+script = "tools/build.py"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+pytest-html = "^4.1"
+pytest-check = "^2.4"
+pytest-cov = "^7.1"
+wheel = ">=0.42"
+build = ">=1.2"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+# Pytest runtime config lives in pytest.ini (it takes precedence over this file);
+# only the coverage config below is read from here by coverage.py.
+[tool.coverage.run]
+branch = true
+source = ["PyM3DS"]
+omit = [
+    # Auto-generated command mixin: one representative getter/setter is tested; the
+    # generator itself lives in tools/ (outside the measured package).
+    "PyM3DS/m3ds/_generated/*",
+]
+
+[tool.coverage.report]
+show_missing = true

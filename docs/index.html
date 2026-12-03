@@ -1,0 +1,3343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PyM3DS API | wenglor</title>
+  <meta name="description" content="Python reference for PyM3DS, the wrapper around the M3DS SDK – connect to M3DS sensors, send sensor commands and read frames.">
+  <meta name="generator" content="document-wenglor 1.1.0, format wenglor-doc/1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22226.8 85 141.7 141.7%22%3E%3Cpath fill=%22%23fff%22 d=%22M226.8,85v96.4l33.7,45.3h108V85h-141.7Z%22/%3E%3Cpath fill=%22%2300528c%22 d=%22M226.8,85v96.4l33.7,45.3h108V85h-141.7ZM334.7,102.7l-5.9,15.5h-39l-8.3-15.5h53.1ZM317.8,137h-18.1l-7.6-14.5h18l7.7,14.5ZM338,209.1l-25.5-48.1-13.6,35.7h-18.1l-41.6-78.5h18l31.1,58.7,13.6-35.7h18.1l36.1,67.9h-18.1Z%22/%3E%3C/svg%3E">
+  <!-- Generated file. Do not edit: change the .md source and run generate.py again. -->
+  <style>
+/* ==========================================================================
+   wenglor documentation theme
+   Derived from https://www.wenglor.com/de/ (wro/wenglor_responsive.css).
+   Legend:  [site]    = value taken directly from the website CSS
+            [derived] = my own decision, NOT on the website (see comment)
+   ========================================================================== */
+
+/* --- 1. Fonts ------------------------------------------------------------
+   The site loads "Nimbus Sans" under three separate family names
+   (nimbus / nimbusL / nimbusB). Here they are merged into ONE family with
+   three weights, so you can just use font-weight in your CSS.
+   Put the .woff2 files from /_ui/responsive/theme-wenglor/fonts/ into ./fonts/
+   (NimbusSan-Lig / -Reg / -Bol). Without them the Arial fallback is used.
+   font-display: swap avoids invisible text while loading (the site uses
+   "block"; swap is better for perceived performance). */
+@font-face {
+  font-family: "Nimbus Sans";
+  font-weight: 300;                       /* Light = body text on the site */
+  src: url("fonts/NimbusSan-Lig.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nimbus Sans";
+  font-weight: 400;
+  src: url("fonts/NimbusSan-Reg.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nimbus Sans";
+  font-weight: 700;                       /* Bold = h1, h4, strong */
+  src: url("fonts/NimbusSan-Bol.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* --- 2. Design tokens ---------------------------------------------------- */
+:root {
+  /* Brand colors [site] */
+  --wg-blue:          #00619e;  /* primary: .btn-primary, accents          */
+  --wg-blue-hover:    #00426b;  /* .btn-primary:hover / :focus             */
+  --wg-blue-active:   #002c47;  /* .btn-primary:active:hover               */
+  --wg-blue-soft:     #8ca5cd;  /* secondary: .btn-default, panel headings */
+  --wg-blue-soft-dk:  #667996;  /* secondary hover                         */
+  --wg-green:         #80bb35;  /* success                                 */
+  --wg-red:           #9f122d;  /* danger                                  */
+
+  /* Neutrals [site] */
+  --wg-text:          #333333;  /* body text, footer background            */
+  --wg-text-strong:   #000000;  /* link hover                              */
+  --wg-bg:            #ffffff;
+  --wg-bg-header:     #f8f8f8;  /* <header> background                     */
+  --wg-bg-alt:        #f2f2f2;  /* striped rows, tab bodies                */
+  --wg-border:        #eaeaea;  /* hairlines, tab borders                  */
+  --wg-border-strong: #bdbfc0;  /* stronger dividers                       */
+
+  /* Tints for callouts [derived]: the site only uses solid green/red fills
+     with white text. White on #80bb35 has a contrast of only ~2.4:1 (below
+     WCAG AA), so callouts use a light tint + colored left border + dark text. */
+  --wg-blue-tint:     #e8f0f6;
+  --wg-green-tint:    #f0f7e6;
+  --wg-red-tint:      #f7e9ec;
+
+  /* Typography [site] */
+  --wg-font:          "Nimbus Sans", Arial, Helvetica, sans-serif;
+  --wg-font-mono:     Menlo, Monaco, Consolas, "Courier New", monospace;
+
+  /* Shape [site]: buttons are pill-like (20px), inputs/boxes are square */
+  --wg-radius-btn:    20px;
+
+  /* Layout: site container is 1170px wide [site]; side padding 10px [site] */
+  --wg-container:     1170px;
+  --wg-content-max:   75ch;     /* [derived] keeps line length readable */
+}
+
+/* --- 3. Base ------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+
+body {
+  margin: 0;
+  font-family: var(--wg-font);
+  font-weight: 300;               /* site body text is the Light cut */
+  font-size: 16px;
+  line-height: 25px;              /* site: p { line-height: 25px } */
+  color: var(--wg-text);
+  background: var(--wg-bg);
+}
+
+strong, b { font-weight: 700; }
+
+/* Headings [site]: h1 Bold 32/40, h2 Light 32/40, h3 20px, h4 Bold 16/25.
+   h3 weight is [derived] (not verified on the site). */
+h1, h2, h3, h4 { margin: 22px 0 11px; color: inherit; }
+h1 { font: 700 32px/40px var(--wg-font); margin-top: 0; }
+h2 { font: 300 32px/40px var(--wg-font); }
+h3 { font: 700 20px/28px var(--wg-font); }
+h4 { font: 700 16px/25px var(--wg-font); margin: 11px 0; }
+
+p, ul, ol { margin: 0 0 11px; }
+ul, ol { padding-left: 1.4em; }
+
+/* Links [derived]: the site uses plain #333 without underline, which is not
+   recognisable as a link inside running documentation text. */
+a { color: var(--wg-blue); text-decoration: underline; text-underline-offset: 2px; }
+a:hover, a:focus { color: var(--wg-blue-hover); }
+
+/* Visible keyboard focus [derived] */
+:focus-visible { outline: 2px solid var(--wg-blue); outline-offset: 2px; }
+
+hr { border: 0; border-top: 1px solid var(--wg-border); margin: 22px 0; }
+
+/* --- 4. Page layout ------------------------------------------------------ */
+.wg-container {
+  max-width: var(--wg-container);
+  margin: 0 auto;
+  padding: 0 10px;
+}
+
+.wg-header {                      /* [site] header: #f8f8f8 */
+  background: var(--wg-bg-header);
+  border-bottom: 1px solid var(--wg-border);
+  margin-bottom: 20px;            /* [site] */
+}
+.wg-header .wg-container {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 64px;
+}
+.wg-brand { font: 700 24px/1 var(--wg-font); color: var(--wg-blue); text-decoration: none; }
+.wg-brand img { display: block; height: 32px; width: auto; }
+.wg-header nav a { margin-left: 20px; color: var(--wg-text); text-decoration: none; }
+.wg-header nav a:hover { color: var(--wg-text-strong); text-decoration: underline; }
+
+/* Two columns: sticky table of contents + content.
+   Breakpoint 992px is one of the site's own breakpoints [site]. */
+.wg-layout { display: grid; grid-template-columns: 1fr; gap: 20px; padding-bottom: 40px; }
+@media (min-width: 992px) {
+  .wg-layout { grid-template-columns: 260px minmax(0, 1fr); gap: 40px; }
+  .wg-toc { position: sticky; top: 20px; align-self: start; }
+}
+
+.wg-toc { border-top: 1px solid var(--wg-border); padding-top: 10px; font-size: 15px; }
+.wg-toc ul { list-style: none; padding: 0; margin: 0; }
+.wg-toc li a {
+  display: block; padding: 4px 10px; color: var(--wg-text); text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.wg-toc li a:hover,
+.wg-toc li a[aria-current="true"] {
+  border-left-color: var(--wg-blue); color: var(--wg-blue); background: var(--wg-bg-alt);
+}
+
+.wg-content > * { max-width: var(--wg-content-max); }
+.wg-content > table, .wg-content > pre, .wg-content > .wg-scroll { max-width: 100%; }
+
+/* --- 5. Components ------------------------------------------------------- */
+
+/* Buttons [site]: pill shape, 3px transparent border, blue / light-blue */
+.wg-btn {
+  display: inline-block; cursor: pointer; text-align: center; text-decoration: none;
+  font: 400 16px/1.43 var(--wg-font);
+  padding: 6px 12px; border: 3px solid transparent; border-radius: var(--wg-radius-btn);
+  color: #fff; background: var(--wg-blue);
+}
+.wg-btn:hover, .wg-btn:focus { background: var(--wg-blue-hover); color: #fff; }
+.wg-btn:active { background: var(--wg-blue-active); }
+.wg-btn--secondary { background: var(--wg-blue-soft); }
+.wg-btn--secondary:hover, .wg-btn--secondary:focus { background: var(--wg-blue-soft-dk); }
+
+/* Callouts [derived]: tint + colored left border; colors are brand colors */
+.wg-callout {
+  margin: 0 0 16px; padding: 12px 16px;
+  border-left: 5px solid var(--wg-blue); background: var(--wg-blue-tint);
+}
+.wg-callout > :last-child { margin-bottom: 0; }
+.wg-callout__title { font-weight: 700; margin: 0 0 4px; }
+.wg-callout--tip    { border-color: var(--wg-green); background: var(--wg-green-tint); }
+.wg-callout--danger { border-color: var(--wg-red);   background: var(--wg-red-tint); }
+
+/* Tables: striping #f2f2f2 and hairlines #eaeaea are [site];
+   header row styling is [derived]. */
+.wg-scroll { overflow-x: auto; margin-bottom: 16px; }   /* wide tables scroll, page doesn't */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--wg-border); }
+th { font-weight: 700; background: var(--wg-border); }
+tbody tr:nth-child(odd) { background: var(--wg-bg-alt); }
+
+/* Code [site]: Menlo stack; kbd is white-on-#333 on the site.
+   Code block background/border are [derived]. */
+code, pre, kbd { font-family: var(--wg-font-mono); font-size: 0.9em; }
+code { background: var(--wg-bg-alt); padding: 1px 5px; }
+pre {
+  margin: 0 0 16px; padding: 12px 16px; overflow: auto; line-height: 1.5;
+  background: var(--wg-bg-alt); border: 1px solid var(--wg-border); border-left: 5px solid var(--wg-blue);
+}
+pre code { background: none; padding: 0; }
+kbd { background: var(--wg-text); color: #fff; padding: 2px 6px; }
+
+blockquote {                       /* [site] left border 5px, light gray */
+  margin: 0 0 22px; padding: 11px 22px; border-left: 5px solid var(--wg-border);
+}
+
+/* Footer [site]: dark #333 with white light text */
+.wg-footer { background: var(--wg-text); color: #fff; padding: 20px 0; font-size: 15px; }
+.wg-footer a { color: #fff; }
+
+/* --- 6. Print ------------------------------------------------------------ */
+@media print {
+  .wg-toc, .wg-header nav, .wg-footer { display: none; }
+  .wg-layout { display: block; }
+  pre, table, .wg-callout { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   api-doc.css: components for the API reference page.
+   Loaded AFTER wenglor-doc.css and built only from its tokens (--wg-*),
+   so the company theme can be updated without touching this file.
+   Legend: [theme] = reuses the company theme as is
+           [derived] = my own decision, not defined by the theme
+   ========================================================================== */
+
+/* Text font [derived]: "Doc Sans" (a renamed TeX Gyre Heros) instead of the theme's Nimbus Sans.
+   The theme asks for the commercial Nimbus Sans woff2 files, which may not be published outside
+   wenglor.com, so its stack always ended in Arial. TeX Gyre Heros is derived from URW Nimbus Sans,
+   so the letter shapes match the website, and its GUST Font License allows publishing it with the page.
+   The fonts are subset and converted to woff2, so the licence asks for new names: hence "Doc Sans"
+   (see assets/fonts/FONT-NOTICE.txt; scripts/build_fonts.py rebuilds them from the original OTF files).
+   The generator copies assets/fonts/ next to the page (fonts/), together with the licence files.
+   There is no Light weight: rules asking for 300 (h2, chapter bars) use Regular, the nearest face.
+   Redefining --wg-font also keeps the browser from requesting the missing Nimbus files. */
+@font-face { font-family: "Doc Sans"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("fonts/docsans-regular.woff2") format("woff2"); }
+@font-face { font-family: "Doc Sans"; font-weight: 400; font-style: italic; font-display: swap;
+  src: url("fonts/docsans-italic.woff2") format("woff2"); }
+@font-face { font-family: "Doc Sans"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("fonts/docsans-bold.woff2") format("woff2"); }
+@font-face { font-family: "Doc Sans"; font-weight: 700; font-style: italic; font-display: swap;
+  src: url("fonts/docsans-bolditalic.woff2") format("woff2"); }
+:root { --wg-font: "Doc Sans", Arial, Helvetica, sans-serif; }
+
+[hidden] { display: none !important; }       /* the filter relies on this winning over display rules */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; z-index: 50; background: var(--wg-blue); color: #fff; padding: 8px 12px; }
+.skip:focus { left: 0; }
+
+/* Muted text [derived]: #6b6b6b has 5.3:1 on white and 4.8:1 on #f2f2f2 (WCAG AA) */
+.num, .code figcaption, .meta { color: #6b6b6b; }
+
+/* Grid items default to min-width:auto, so on small screens the single 1fr column would grow to the
+   widest code block and push the page sideways. Letting items shrink makes <pre> scroll internally. */
+.wg-layout > * { min-width: 0; }
+
+/* The theme caps line length at 75ch for direct children of .wg-content. API pages need the
+   full column for signatures and tables, so the cap moves down to paragraphs. */
+.wg-content > * { max-width: none; }
+.wg-content p { max-width: var(--wg-content-max); }
+
+/* ---------- Table of contents (extends .wg-toc) ---------- */
+.toc-search input {
+  width: 100%; font: 400 15px/1.4 var(--wg-font); color: var(--wg-text);
+  padding: 6px 10px; border: 1px solid var(--wg-border-strong); border-radius: 0;   /* [site] inputs are square */
+  background: var(--wg-bg);
+}
+.toc-search { margin-bottom: 14px; }
+.toc-details > summary { cursor: pointer; font-weight: 700; padding: 4px 10px; }
+.wg-toc .group > a { font-weight: 700; }
+.wg-toc .group > a .num { margin-right: .6ch; }
+.wg-toc .group ul a { font: 13px/1.5 var(--wg-font-mono); padding-left: 22px; overflow-wrap: anywhere; }
+/* Reference entries (quick index, appendices A/B): same bold title + marker as the chapters */
+.wg-toc .more a { font-weight: 700; }
+.wg-toc .more .num { display: inline-block; min-width: 1.1ch; margin-right: .6ch; }
+.wg-toc .first-appendix { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--wg-border); }
+
+@media (min-width: 992px) {
+  /* The theme makes the TOC sticky; with ~30 entries it must scroll on its own */
+  .wg-toc { max-height: calc(100vh - 40px); overflow-y: auto; padding-right: 6px; }
+  .toc-details > summary { display: none; }   /* on desktop the list is always open (JS keeps it open) */
+}
+
+/* ---------- Hero ---------- */
+.hero { margin-bottom: 40px; }
+.lead { font-size: 18px; line-height: 28px; margin-bottom: 24px; }
+.meta { font-size: 13px; line-height: 1.5; margin: 14px 0 0; }
+
+/* Typical call order: wrapping flex row, so 7 steps never leave a lone orphan cell.
+   Borders overlap through negative margins to draw one 1px grid. */
+.flow-title { font: 700 16px/25px var(--wg-font); margin: 0 0 8px; }
+.flow ol { list-style: none; counter-reset: step; margin: 0 1px 1px 0; padding: 0; display: flex; flex-wrap: wrap; }
+.flow li { counter-increment: step; flex: 1 1 11rem; margin: 0 -1px -1px 0; border: 1px solid var(--wg-border-strong); }
+.flow a { display: block; height: 100%; padding: 10px 12px; color: var(--wg-text); text-decoration: none; }
+.flow a:hover { background: var(--wg-bg-alt); color: var(--wg-blue); }
+/* A step without an item of its own (e.g. SetAcquisitionStart()): same box, no link [derived] */
+.flow .call { display: block; height: 100%; padding: 10px 12px; }
+.flow .call code { color: var(--wg-text); }
+.flow .step { display: block; font-weight: 700; }
+.flow .step::before { content: counter(step) ". "; color: #6b6b6b; font-weight: 400; }
+.flow code { background: none; padding: 0; font-size: 12px; color: var(--wg-blue); }
+
+/* ---------- Chapters and functions ---------- */
+/* Chapter banners: a solid brand-blue band makes every chapter start unmistakable.
+   Supporting sections (index, errors, example) use the theme's dark grey instead. [derived] */
+html { scroll-padding-top: 64px; }                      /* keeps anchor targets clear of the sticky chapter bar */
+.sec { margin-top: 72px; }
+.wg-content > .sec > h2 {
+  display: flex; align-items: baseline; gap: 16px; margin: 0 0 8px; padding: 14px 20px;
+  background: var(--wg-blue); color: #fff; font: 300 28px/36px var(--wg-font);   /* white on #00619e = 7:1 */
+}
+.wg-content > .sec.static > h2 { background: var(--wg-text); }
+.sec > h2 .num { color: #fff; font-weight: 700; }
+.sec > h2 .count { margin-left: auto; font: 400 14px/1 var(--wg-font); color: var(--wg-blue-tint); white-space: nowrap; }
+.sec:first-of-type { margin-top: 0; }
+
+.fn { padding: 28px 0 20px; border-bottom: 1px solid var(--wg-border); }
+.fn:last-child { border-bottom: 0; }
+.fn h3 { font: 700 18px/28px var(--wg-font-mono); margin: 0 0 10px; overflow-wrap: anywhere; }   /* [derived] mono: it is an identifier */
+.fn h3 a { color: var(--wg-text); text-decoration: none; }
+.fn h3 a:hover { color: var(--wg-blue); text-decoration: underline; }
+.fn > h4 { margin: 20px 0 6px; }
+
+/* Signature: the theme's <pre> (grey, blue left border) with a bold function name */
+.sig { margin-bottom: 14px; }
+.sig code { white-space: pre; }
+.sig .f { font-weight: 700; }
+
+/* ---------- Parameter / return tables (theme tables) ---------- */
+.kv td:first-child { width: 1%; white-space: nowrap; }
+.kv code { font-size: 13px; }
+.kv code.ok { color: #4d7a14; font-weight: 700; }    /* darkened [site] green: #80bb35 fails contrast as text */
+code.m, .m { color: #6a3d8f; }                        /* constants (WE_*, CHUNK_*) [derived] */
+/* Small screens: stack each row (name above description) so long identifiers like
+   WE_ERR_RETURN_BUFFER_TOO_SMALL are never squeezed or broken mid-word.
+   The header row stays in the DOM for screen readers but is hidden visually. */
+@media (max-width: 600px) {
+  .kv, .kv tbody, .kv tr, .kv td { display: block; width: auto; }
+  .kv thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .kv tr { padding: 6px 0 8px; border-bottom: 1px solid var(--wg-border); }
+  .kv td { border: 0; padding: 2px 12px; }
+  .kv td:first-child { white-space: normal; overflow-wrap: anywhere; width: auto; }
+}
+
+/* ---------- Code blocks (theme <pre>) with caption bar and copy button ---------- */
+.code { margin: 14px 0 0; }
+.code figcaption { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 0 0 4px; }
+.code pre { margin: 0; font-size: 13px; }
+.copy { display: none; }
+.js .copy {
+  display: inline-block; font: 400 13px/1.6 var(--wg-font); cursor: pointer; color: var(--wg-blue);
+  background: transparent; border: 1px solid var(--wg-blue-soft); border-radius: var(--wg-radius-btn); padding: 0 12px;
+}
+.copy:hover, .copy:focus-visible { background: var(--wg-blue); border-color: var(--wg-blue); color: #fff; }
+
+/* Syntax colours, all >= 4.5:1 on the #f2f2f2 code background [derived] */
+.k { color: var(--wg-blue); }          .t { color: #4b5d78; }
+.f { color: var(--wg-blue-hover); text-decoration: none; }
+.s { color: #4d7a14; }                 .n { color: #8a5100; }
+.c { color: #6b6b6b; font-style: italic; }
+.p { color: #6b6b6b; }
+a.f:hover { text-decoration: underline; }
+
+.empty { padding: 16px 0; color: #6b6b6b; }
+
+@media print { .copy, .toc-search { display: none !important; } }
+
+/* ---------- Sticky chapter bar: fast navigation that is always on screen ---------- */
+.chapbar {
+  position: sticky; top: 0; z-index: 10; display: flex; overflow-x: auto; margin-bottom: 28px;
+  background: var(--wg-bg); border-bottom: 2px solid var(--wg-blue);
+}
+.chapbar a {
+  flex: none; padding: 10px 10px; margin-bottom: -2px; font-size: 14px; white-space: nowrap;
+  color: var(--wg-text); text-decoration: none; border-bottom: 4px solid transparent;
+}
+.chapbar a .num { margin-right: .5ch; font-weight: 700; color: var(--wg-blue); }
+.chapbar a:hover { background: var(--wg-bg-alt); }
+.chapbar a[aria-current="true"] { color: var(--wg-blue); border-bottom-color: var(--wg-blue); background: var(--wg-blue-tint); }
+.chapbar .sep { flex: none; width: 1px; margin: 8px 4px; background: var(--wg-border-strong); }
+
+/* ---------- Quick index ---------- */
+.index tbody tr:nth-child(odd) { background: none; }              /* no zebra: chapter rows break the rhythm */
+.index td:first-child { width: 1%; white-space: nowrap; }
+.index td:first-child a { text-decoration: none; }
+.index td:first-child code { font-size: 13px; color: var(--wg-blue); }
+.index td:first-child a:hover code { text-decoration: underline; }
+.index .chap th { background: var(--wg-blue-tint); border-top: 2px solid var(--wg-blue); }
+.index .chap a { color: var(--wg-blue-hover); text-decoration: none; font-weight: 700; }
+.index .chap .num { margin-right: .6ch; }
+@media (max-width: 600px) {
+  .index, .index tbody, .index tr, .index td, .index .chap th { display: block; width: auto; }
+  .index thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .index tr { padding: 4px 0 8px; border-bottom: 1px solid var(--wg-border); }
+  .index .chap { padding: 0; }
+  .index td { border: 0; padding: 2px 12px; }
+  .index td:first-child { width: auto; white-space: normal; overflow-wrap: anywhere; }   /* beats the desktop width:1% */
+}
+
+/* ---------- Legend: the same classes the code blocks use ---------- */
+.legend {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin: 14px 0 0; padding: 10px 14px;
+  border: 1px solid var(--wg-border-strong); font-size: 13px;
+}
+.legend code { font-size: 13px; }
+code.ok { color: #4d7a14; font-weight: 700; }
+code.c { font-style: italic; }
+
+/* ---------- Header shortcuts: the theme's pill buttons ---------- */
+/* Outline variant [derived]: white text on the theme's light blue (#8ca5cd) is only ~2.5:1, so the
+   secondary action is an outlined pill that fills on hover instead. */
+.wg-btn--outline { background: transparent; color: var(--wg-blue); border-color: var(--wg-blue); }
+.wg-btn--outline:hover, .wg-btn--outline:focus { background: var(--wg-blue); color: #fff; }
+/* The theme's `.wg-header nav a` rule (grey text, underline on hover) is more specific than .wg-btn */
+.wg-header nav .wg-btn { margin-left: 8px; padding: 3px 14px; font-size: 14px; text-decoration: none; color: #fff; }
+.wg-header nav .wg-btn--outline { color: var(--wg-blue); }
+.wg-header nav .wg-btn:hover, .wg-header nav .wg-btn:focus { color: #fff; text-decoration: none; }
+
+/* ---------- Logo ---------- */
+/* The supplied logo is the stacked version (symbol, wordmark, tagline), so it needs more height than
+   the theme's 32px (which is meant for a horizontal logo). The header grows to fit it. [derived] */
+.wg-header .wg-container { padding-top: 8px; padding-bottom: 8px; }
+.wg-brand { display: block; line-height: 0; }
+.wg-brand .wg-logo { display: block; height: 72px; width: auto; }
+@media (max-width: 600px) { .wg-brand .wg-logo { height: 56px; } }
+
+/* ---------- Error code table ---------- */
+.errors td { vertical-align: baseline; }                                   /* number, name and text share one baseline */
+.errors td:first-child, .errors th:first-child { text-align: right; width: 1%; white-space: nowrap; }
+.errors td:first-child { font: 13px/1.6 var(--wg-font-mono); font-variant-numeric: tabular-nums; }
+.errors td:nth-child(2) { white-space: nowrap; }
+.errors code { font-size: 13px; }
+.errors tr.grp td { border-top: 2px solid var(--wg-border-strong); }   /* one line per block: 0 | -1.. | -101.. | -201.. */
+.errors tbody tr:target td { background: var(--wg-blue-tint); }          /* the row you jumped to */
+/* Codes inside function tables / prose link to their row; keep their own colour instead of link blue */
+a.errlink { text-decoration: none; }
+a.errlink:hover code { text-decoration: underline; }
+@media (max-width: 600px) {
+  .errors, .errors tbody, .errors td { display: block; width: auto; }
+  .errors thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .errors tr { display: flex; flex-direction: column; padding: 6px 0 8px; border-bottom: 1px solid var(--wg-border); }
+  .errors td { border: 0; padding: 2px 12px; text-align: left; white-space: normal; }
+  .errors td:nth-child(2) { order: -1; overflow-wrap: anywhere; }            /* name first, then number */
+  .errors td:first-child { width: auto; text-align: left; font-size: 12px; color: #6b6b6b; }   /* beats the desktop right-align */
+  .errors td:first-child::before { content: "Code "; }
+  .errors tr.grp td { border-top: 0; }
+  .errors tr.grp { border-top: 2px solid var(--wg-border-strong); }
+}
+
+/* ---------- Alerts (FORMAT.md 6.2): NOTE = .wg-callout, TIP = --tip, CAUTION = --danger ---------- */
+/* WARNING is amber [derived]: the theme has no amber. Text stays dark, so contrast is unaffected. */
+.wg-callout--warning { border-color: #d99a12; background: #fff5dc; }
+
+/* ---------- Images (FORMAT.md 6.5) ---------- */
+.wg-figure { margin: 16px 0; }
+.wg-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--wg-border); }
+.wg-figure figcaption { margin-top: 6px; font-size: 13px; color: #6b6b6b; }
+
+/* ---------- Guide documents: numbered sub-headings inside chapters ---------- */
+.sub { scroll-margin-top: 64px; }
+.sub > h3 { margin-top: 32px; }
+
+/* ---------- Review markers (preview builds only) ---------- */
+/* Open questions are shown in place so reviewers see them in context. A final build refuses to run
+   while any marker is open, so this styling never reaches a published page. [derived] */
+.review {
+  display: inline; padding: 1px 6px; background: #fff5dc; border: 1px dashed #b07a00; color: var(--wg-text);
+  font-size: 14px; line-height: 1.5;
+}
+div.review { display: block; margin: 8px 0 0; padding: 8px 12px; }
+.review__id { font-weight: 700; color: #7a5300; margin-right: .5ch; white-space: nowrap; }
+.review-banner ul { margin: 6px 0 0; }
+/* Guide sidebars list prose sub-headings, not identifiers: normal text instead of monospace */
+.wg-toc--guide .group ul a { font: 400 14px/1.5 var(--wg-font); }
+/* Long identifiers in running text (e.g. AcquisitionEngine.ACQUISITION_ENGINE_3D) may break on narrow
+   screens instead of widening the page. Code blocks and tables keep their own horizontal scrolling. */
+.wg-content p code, .wg-content li code, .wg-callout code { overflow-wrap: anywhere; }
+
+  </style>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wg-header">
+  <div class="wg-container">
+    <a class="wg-brand" href="#top" aria-label="wenglor, back to top"><svg class="wg-logo" xmlns="http://www.w3.org/2000/svg" viewBox="84 84 427.3 314.2" aria-hidden="true" focusable="false"><path fill="#00528c" d="M226.8,85v96.4l33.7,45.3h108V85h-141.7ZM334.7,102.7l-5.9,15.5h-39l-8.3-15.5h53.1ZM317.8,137h-18.1l-7.6-14.5h18l7.7,14.5ZM338,209.1l-25.5-48.1-13.6,35.7h-18.1l-41.6-78.5h18l31.1,58.7,13.6-35.7h18.1l36.1,67.9h-18.1Z"/><path fill="#72787a" d="M97.4,364.5v4h-3.3v12.9c0,.9.1,1.5.4,1.8.3.3.8.4,1.5.4s.9,0,1.4-.1v4.2c-1,.3-2.2.5-3.4.5-4,0-5.9-1.8-5.9-5.5v-14.3h-3v-4h3v-6.2h6v6.2h3.3ZM101.5,356.4h6v11.4c1.6-2.5,3.9-3.8,6.8-3.8s3.8.6,5.2,1.8c1.6,1.3,2.4,3.4,2.4,6.3v15.7h-6v-14.4c0-1.2-.2-2.1-.7-2.8-.7-.9-1.6-1.4-3-1.4s-2.2.3-3.1,1c-1.1.9-1.6,2-1.6,3.5v14h-6v-31.4ZM147.6,377.8h-15.6c0,1.9.4,3.2.9,4,.8,1.3,2.2,1.9,4,1.9s3.8-.9,4.5-2.8h5.9c-.5,1.9-1.5,3.4-3,4.6-2.1,1.8-4.7,2.8-7.8,2.8s-5.7-1-7.6-2.9c-2-2.1-3-5-3-8.8s.9-6.7,2.7-9c.9-1.1,2.1-2,3.5-2.6,1.4-.6,3-.9,4.6-.9,3.1,0,5.6,1,7.6,2.9,2.2,2.1,3.3,5.4,3.3,9.7s0,.7,0,1.1ZM141.4,373.8c-.1-1.4-.4-2.5-1-3.2-.9-1.2-2.1-1.9-3.7-1.9-2.6,0-4.2,1.7-4.6,5.1h9.3ZM170.1,356.4v5.4h-6v-5.4h6ZM170.1,364.6v23.3h-6v-23.3h6ZM175.9,364.6h6v3.3c.7-1.1,1.5-2,2.3-2.5,1.3-.8,2.8-1.3,4.6-1.3s4,.6,5.4,1.8c1.6,1.3,2.4,3.4,2.4,6.3v15.7h-6v-14.4c0-2.8-1.3-4.2-3.9-4.2s-2.4.3-3.3,1c-1.1.9-1.6,2-1.6,3.5v14h-6v-23.3ZM202.2,364.6h6v3.3c.7-1.1,1.5-2,2.3-2.5,1.3-.8,2.8-1.3,4.6-1.3s4,.6,5.4,1.8c1.6,1.3,2.4,3.4,2.4,6.3v15.7h-6v-14.4c0-2.8-1.3-4.2-3.9-4.2s-2.4.3-3.3,1c-1.1.9-1.6,2-1.6,3.5v14h-6v-23.3ZM239,364.1c3.7,0,6.6,1.2,8.7,3.7,1.8,2.1,2.6,4.9,2.6,8.4s-.9,6.3-2.6,8.4c-2,2.5-5,3.7-8.9,3.7s-6.8-1.2-8.8-3.7c-1.8-2.1-2.6-4.9-2.6-8.4s.9-6.4,2.6-8.5c2.1-2.5,5.1-3.7,9-3.7ZM238.8,369c-1.1,0-2.1.4-3,1.1-1.6,1.2-2.4,3.3-2.4,6.1s.5,3.8,1.4,5.1c1,1.4,2.3,2.1,4.1,2.1s3.1-.7,4.1-2.1c.9-1.3,1.4-3,1.4-5.1s-.5-3.8-1.4-5.2c-1-1.4-2.4-2.1-4.1-2.1ZM267.1,387.8h-6.3l-8.1-23.3h6.4l5,17,4.7-17h6.3l-8,23.3ZM298.4,387.1v.8h-6.6c-.4-.6-.7-1.4-.7-2.4-2.1,1.9-4.5,2.8-7,2.8s-4.1-.7-5.4-2.1c-1.1-1.1-1.7-2.6-1.7-4.6,0-2.9,1.2-5,3.5-6.2.9-.5,2.9-1,5.7-1.4,1.9-.3,3.2-.6,3.8-.9.7-.4,1-1,1-1.8,0-1.6-1.2-2.4-3.5-2.4s-3,.4-3.6,1.2c-.3.4-.5,1.1-.6,2h-5.8c.4-5.4,3.7-8.1,9.9-8.1s9.5,2.4,9.5,7.2v13c0,.7.1,1.3.4,1.8.2.3.5.7.9,1.1ZM291.1,376.8c-.6.3-1.4.5-2.5.7l-2.1.4c-1.2.2-2.1.6-2.5,1-.6.5-.9,1.2-.9,2.1s.3,1.4.8,1.8c.6.5,1.4.7,2.5.7s2.6-.4,3.5-1.3c.9-.8,1.3-2.1,1.3-3.8v-1.6ZM312.8,364.5v4h-3.3v12.9c0,.9.1,1.5.4,1.8.3.3.8.4,1.5.4s.9,0,1.4-.1v4.2c-1,.3-2.2.5-3.4.5-4,0-5.9-1.8-5.9-5.5v-14.3h-3v-4h3v-6.2h6v6.2h3.3ZM323,356.4v5.4h-6v-5.4h6ZM323,364.6v23.3h-6v-23.3h6ZM341.1,387.8h-6.3l-8.1-23.3h6.4l5,17,4.7-17h6.3l-8,23.3ZM372.9,377.8h-15.6c0,1.9.4,3.2.9,4,.8,1.3,2.2,1.9,4,1.9s3.8-.9,4.5-2.8h5.9c-.5,1.9-1.5,3.4-3,4.6-2.1,1.8-4.7,2.8-7.8,2.8s-5.7-1-7.6-2.9c-2-2.1-3-5-3-8.8s.9-6.7,2.7-9,2.1-2,3.5-2.6c1.4-.6,3-.9,4.6-.9,3.1,0,5.6,1,7.6,2.9,2.2,2.1,3.3,5.4,3.3,9.7s0,.7,0,1.1ZM366.6,373.8c-.1-1.4-.4-2.5-1-3.2-.9-1.2-2.1-1.9-3.7-1.9-2.6,0-4.2,1.7-4.6,5.1h9.3ZM399.9,365.1v4h-3.5v18.8h-6v-18.8h-3.3v-4h3.3v-2.8c0-3.9,2-5.8,5.9-5.8s2.2,0,3.5.1v4.5c-.6,0-1.2-.1-1.7-.1-1.1,0-1.6.6-1.6,1.8v2.3h3.5ZM423.3,387.1v.8h-6.6c-.4-.6-.7-1.4-.7-2.4-2.1,1.9-4.5,2.8-7,2.8s-4.1-.7-5.4-2.1c-1.1-1.1-1.7-2.6-1.7-4.6,0-2.9,1.2-5,3.5-6.2.9-.5,2.9-1,5.7-1.4,1.9-.3,3.2-.6,3.8-.9.7-.4,1-1,1-1.8,0-1.6-1.2-2.4-3.5-2.4s-3,.4-3.6,1.2c-.3.4-.5,1.1-.6,2h-5.8c.4-5.4,3.7-8.1,9.9-8.1s9.5,2.4,9.5,7.2v13c0,.7.1,1.3.4,1.8.2.3.5.7.9,1.1ZM416,376.8c-.6.3-1.4.5-2.5.7l-2.1.4c-1.2.2-2.1.6-2.5,1-.6.5-.9,1.2-.9,2.1s.3,1.4.8,1.8c.6.5,1.4.7,2.5.7s2.6-.4,3.5-1.3c.9-.8,1.3-2.1,1.3-3.8v-1.6ZM427.4,364.6h6v2.8c.8-.9,1.4-1.6,2.1-2,1.2-.8,2.7-1.3,4.3-1.3s3.3.5,4.5,1.4c.8.6,1.4,1.3,1.8,2.1,1.8-2.3,4-3.4,6.8-3.4s4.2.7,5.5,2c1.3,1.3,1.9,3,1.9,5.2v16.5h-6v-15.6c0-1-.3-1.8-1-2.3-.6-.5-1.3-.7-2.3-.7s-2.3.4-3,1.2c-.7.8-1.1,1.9-1.1,3.3v14h-6v-15.6c0-1-.3-1.8-1-2.3-.5-.5-1.3-.7-2.3-.7s-2.3.4-3,1.2c-.7.8-1.1,1.9-1.1,3.3v14h-6v-23.3ZM472,356.4v5.4h-6v-5.4h6ZM472,364.6v23.3h-6v-23.3h6ZM484,356.4v31.4h-6v-31.4h6ZM504.1,364.6h6.2l-9.5,27.4c-.5,1.6-1.1,2.7-1.6,3.3-1.2,1.3-3.2,1.9-6.1,1.9s-1.4,0-2.2-.2v-4.5c.6.2,1.2.3,1.6.3.9,0,1.6-.3,2.3-.8.9-.7,1.4-1.6,1.4-2.7v-.5s-8.6-24.2-8.6-24.2h6.6l5.2,16.9,4.8-16.9Z"/><path fill="#00528c" d="M121.7,326.5h-20.4l-16.3-51.6h20.7l5,19.1c.8,2.9,1.5,6,2.1,9.2.6-3,1.3-6,2.1-9.2l4.9-19.1h18.2l5.4,19.1c.6,2,1.3,5.1,2.1,9.2.5-2.7,1.2-5.7,2.1-9.2l4.7-19.1h20.6l-15.5,51.6h-20.6l-5.2-19.1-.7-3c-.7-2.5-1.3-5-1.8-7.5-.4,1.8-1,4.3-1.8,7.5l-.8,3-4.8,19.1ZM233.6,305.4h-37.9c.3,2.6,1.4,4.7,3.3,6.3,1.8,1.6,4.2,2.3,7,2.3s1.5,0,2.2-.2c2.3-.4,3.9-1.5,5.1-3.3h19.4c-1.2,5.1-4.4,9.2-9.5,12.5-5.1,3.3-11.1,4.9-17.8,4.9s-16-2.6-21.3-7.7c-5.4-5.2-8.2-11.8-8.2-19.7s.8-7.9,2.4-11.4c2.3-4.9,5.8-8.8,10.5-11.5,4.7-2.8,10.1-4.2,16.1-4.2s13.2,2,18.2,5.9c7.1,5.5,10.6,14.2,10.5,26.1ZM213.6,294.7c-.3-2.5-1.2-4.5-2.8-5.9-1.6-1.4-3.6-2.2-6.1-2.2s-4.5.7-6.1,2.2c-1.6,1.4-2.5,3.4-2.8,5.9h17.8ZM242.8,274.8h18.9v6.1c4-5,9.1-7.5,15.3-7.5s5.1.4,7.4,1.2c8,2.8,11.9,9.4,11.9,19.8v32h-19.9v-28.2c0-5.3-2.3-8-6.8-8s-6.9,2.7-6.9,8v28.2h-19.9v-51.6ZM342.9,274.8h19.2v44.2c0,8.7-2.6,15.2-7.7,19.4-4.8,3.9-11.3,5.8-19.5,5.8s-13.7-1.5-18.3-4.5c-4.5-3-7-7.2-7.3-12.5h19.2c.9,2.6,3,3.9,6.1,3.9,4.9,0,7.4-2.4,7.4-7.1v-5.3c-4.3,3.1-8.9,4.6-13.9,4.6s-6.5-.7-9.4-2c-8.8-4-13.2-11.6-13.2-22.9s.5-6.4,1.5-9.5c1.5-4.8,4.2-8.5,8-11.3,3.8-2.8,8.2-4.2,13.2-4.2s10.6,2.3,14.7,6.9v-5.4ZM334,288.3c-1.4,0-2.7.3-3.9,1-3.3,1.8-5,4.9-5,9.5s.1,2.3.4,3.3c1.2,4.8,4,7.2,8.5,7.2s2.7-.3,3.9-1c3.3-1.7,5-4.9,5-9.4s-.1-2.4-.4-3.5c-1.2-4.8-4-7.2-8.5-7.2ZM393.7,255.2v71.2h-19.9v-71.2h19.9ZM431.7,273.4c4.5,0,8.5.7,12.2,2.2,5.2,2.2,9.4,5.5,12.4,10,3,4.5,4.5,9.6,4.5,15.4s-2.6,13.4-7.7,18.6c-5.5,5.5-12.6,8.3-21.2,8.3s-15.7-2.8-21.2-8.3c-5.1-5.2-7.7-11.5-7.7-18.9s2.6-13.9,7.7-18.9c5.6-5.5,12.7-8.3,21.1-8.3ZM431.8,287.7c-1.3,0-2.5.2-3.5.7-3.6,1.7-5.4,5.8-5.4,12.3s3,13,9,13,2.5-.2,3.5-.7c3.6-1.7,5.4-5.7,5.4-12.1s-.2-4-.5-5.8c-1-4.9-3.8-7.3-8.4-7.3ZM469.9,274.8h18.9v7.1c4.4-5.7,9.4-8.5,15.2-8.5s3.8.4,6.3,1v17.9c-3.2-1.2-5.9-1.9-8-1.9-3.8,0-6.8,1.1-9.1,3.4s-3.4,5.3-3.4,9v23.6h-19.9v-51.6Z"/></svg></a>
+    
+  </div>
+</header>
+
+<div class="wg-container wg-layout">
+  <nav class="wg-toc" aria-label="On this page"><div class="toc-search"><label class="sr-only" for="q">Filter functions</label><input id="q" type="search" placeholder="Filter functions" autocomplete="off" spellcheck="false"></div><details class="toc-details" open><summary>Functions</summary><ul><li class="more"><a href="#index"><span class="num" aria-hidden="true"></span>Quick index</a></li><li class="group" data-sec="discovery"><a href="#discovery"><span class="num">1</span>Device Discovery &amp; Networking</a><ul><li data-for="update_device_list"><a href="#update_device_list" title="update_device_list">update_device_list</a></li><li data-for="get_device_info"><a href="#get_device_info" title="get_device_info">get_device_info</a></li></ul></li><li class="group" data-sec="connection"><a href="#connection"><span class="num">2</span>Connection &amp; System Management</a><ul><li data-for="m3ds"><a href="#m3ds" title="M3DS">M3DS</a></li><li data-for="m3ds-connect"><a href="#m3ds-connect" title="M3DS.connect">M3DS.connect</a></li><li data-for="m3ds-info"><a href="#m3ds-info" title="M3DS.info">M3DS.info</a></li><li data-for="m3ds-disconnect"><a href="#m3ds-disconnect" title="M3DS.disconnect">M3DS.disconnect</a></li><li data-for="m3ds-get_sensor_status"><a href="#m3ds-get_sensor_status" title="M3DS.get_sensor_status">M3DS.get_sensor_status</a></li><li data-for="m3ds-is_connected"><a href="#m3ds-is_connected" title="M3DS.is_connected">M3DS.is_connected</a></li><li data-for="dll_version"><a href="#dll_version" title="dll_version">dll_version</a></li><li data-for="get_version"><a href="#get_version" title="get_version">get_version</a></li><li data-for="library_path"><a href="#library_path" title="library_path">library_path</a></li></ul></li><li class="group" data-sec="configuration"><a href="#configuration"><span class="num">3</span>Device Configuration</a><ul><li data-for="m3ds-read_data"><a href="#m3ds-read_data" title="M3DS.read_data">M3DS.read_data</a></li><li data-for="m3ds-write_data"><a href="#m3ds-write_data" title="M3DS.write_data">M3DS.write_data</a></li></ul></li><li class="group" data-sec="acquisition"><a href="#acquisition"><span class="num">4</span>Data Acquisition (Frame Handling)</a><ul><li data-for="m3ds-frame"><a href="#m3ds-frame" title="M3DS.frame">M3DS.frame</a></li><li data-for="frame-release"><a href="#frame-release" title="Frame.release">Frame.release</a></li><li data-for="frame-valid"><a href="#frame-valid" title="Frame.valid">Frame.valid</a></li><li data-for="frame-get_id"><a href="#frame-get_id" title="Frame.get_id">Frame.get_id</a></li><li data-for="frame-get_size"><a href="#frame-get_size" title="Frame.get_size">Frame.get_size</a></li><li data-for="frame-list_components"><a href="#frame-list_components" title="Frame.list_components">Frame.list_components</a></li><li data-for="frame-get_component_info_by_type"><a href="#frame-get_component_info_by_type" title="Frame.get_component_info_by_type">Frame.get_component_info_by_type</a></li><li data-for="frame-get_component_info_by_index"><a href="#frame-get_component_info_by_index" title="Frame.get_component_info_by_index">Frame.get_component_info_by_index</a></li><li data-for="frame-list_chunks"><a href="#frame-list_chunks" title="Frame.list_chunks">Frame.list_chunks</a></li></ul></li><li class="group" data-sec="extraction"><a href="#extraction"><span class="num">5</span>Data Extraction</a><ul><li data-for="frame-get_range"><a href="#frame-get_range" title="Frame.get_range">Frame.get_range</a></li><li data-for="frame-get_intensity"><a href="#frame-get_intensity" title="Frame.get_intensity">Frame.get_intensity</a></li><li data-for="frame-get_confidence"><a href="#frame-get_confidence" title="Frame.get_confidence">Frame.get_confidence</a></li><li data-for="frame-get_component_by_type"><a href="#frame-get_component_by_type" title="Frame.get_component_by_type">Frame.get_component_by_type</a></li><li data-for="frame-get_component_by_index"><a href="#frame-get_component_by_index" title="Frame.get_component_by_index">Frame.get_component_by_index</a></li><li data-for="frame-get_chunk_by_id"><a href="#frame-get_chunk_by_id" title="Frame.get_chunk_by_id">Frame.get_chunk_by_id</a></li><li data-for="frame-get_chunk_by_index"><a href="#frame-get_chunk_by_index" title="Frame.get_chunk_by_index">Frame.get_chunk_by_index</a></li><li data-for="frame-get_raw"><a href="#frame-get_raw" title="Frame.get_raw">Frame.get_raw</a></li></ul></li><li class="group" data-sec="callbacks"><a href="#callbacks"><span class="num">6</span>Callbacks</a><ul><li data-for="m3ds-register_frame_callback"><a href="#m3ds-register_frame_callback" title="M3DS.register_frame_callback">M3DS.register_frame_callback</a></li><li data-for="m3ds-unregister_frame_callback"><a href="#m3ds-unregister_frame_callback" title="M3DS.unregister_frame_callback">M3DS.unregister_frame_callback</a></li></ul></li><li class="more first-appendix"><a href="#exceptions"><span class="num">A</span>Exceptions</a></li><li class="more"><a href="#commands"><span class="num">B</span>Sensor commands</a></li><li class="more"><a href="#types"><span class="num">C</span>Types</a></li><li class="more"><a href="#enums"><span class="num">D</span>Enums</a></li></ul></details></nav>
+  <main class="wg-content" id="main"><span id="top"></span><nav class="chapbar" aria-label="Chapters"><a href="#index">Index</a><span class="sep" aria-hidden="true"></span><a href="#discovery" title="Device Discovery &amp; Networking"><span class="num">1</span>Discovery</a><a href="#connection" title="Connection &amp; System Management"><span class="num">2</span>Connection</a><a href="#configuration" title="Device Configuration"><span class="num">3</span>Configuration</a><a href="#acquisition" title="Data Acquisition (Frame Handling)"><span class="num">4</span>Acquisition</a><a href="#extraction" title="Data Extraction"><span class="num">5</span>Extraction</a><a href="#callbacks" title="Callbacks"><span class="num">6</span>Callbacks</a><span class="sep" aria-hidden="true"></span><a href="#exceptions" title="Exceptions"><span class="num">A</span>Exceptions</a><a href="#commands" title="Sensor commands"><span class="num">B</span>Commands</a><a href="#types" title="Types"><span class="num">C</span>Types</a><a href="#enums" title="Enums"><span class="num">D</span>Enums</a></nav><div class="hero"><h1>PyM3DS API</h1><p class="lead">Python reference for PyM3DS, the wrapper around the M3DS SDK – connect to M3DS sensors, send sensor commands and read frames.</p><p>PyM3DS is a Python wrapper around the M3DS SDK (<code>Sensor3d.dll</code> on Windows, <code>libSensor3D.so</code> on Linux). It requires Python 3.10 or later with a 64-bit interpreter and runs on Windows (x86-64) and on Linux (x86-64); on Linux, it needs glibc 2.31 or later, e.g. Ubuntu 20.04 LTS or later (the wheel is tagged <code>manylinux_2_31_x86_64</code>). The released package bundles the M3DS core library, version 1.0.0 in PyM3DS 1.0.0.x, and loads it when <code>PyM3DS</code> is imported.</p>
+<p>In a source checkout, which contains no core library, set the environment variable <code class="m">M3DS_LIBRARY_PATH</code> to the full path of a <code>Sensor3d.dll</code> or <code>libSensor3D.so</code> before importing PyM3DS; otherwise the import fails.</p>
+<nav class="flow" aria-label="Typical call order"><h2 class="flow-title">Typical call order</h2><ol><li><a href="#m3ds"><span class="step">Create</span><code>M3DS</code></a></li><li><a href="#m3ds-connect"><span class="step">Connect</span><code>M3DS.connect</code></a></li><li><span class="call"><span class="step">Configure</span><code>SetAcquisitionEngine()</code></span></li><li><span class="call"><span class="step">Start</span><code>SetAcquisitionStart()</code></span></li><li><a href="#m3ds-frame"><span class="step">Read a frame</span><code>M3DS.frame</code></a></li><li><a href="#frame-get_range"><span class="step">Point cloud</span><code>Frame.get_range</code></a></li><li><span class="call"><span class="step">Stop</span><code>SetAcquisitionStop()</code></span></li><li><a href="#m3ds-disconnect"><span class="step">Disconnect</span><code>M3DS.disconnect</code></a></li></ol></nav></div><p id="empty" class="empty" hidden></p><section class="sec static" id="index" aria-labelledby="h-index"><h2 id="h-index"><span>Quick index</span></h2><div class="wg-scroll"><table class="index"><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr class="chap"><th colspan="2" scope="colgroup"><a href="#discovery"><span class="num">1</span>Device Discovery &amp; Networking</a></th></tr><tr><td><a href="#update_device_list"><code>update_device_list</code></a></td><td>Scans the local network for M3DS sensors and returns how many were found.</td></tr><tr><td><a href="#get_device_info"><code>get_device_info</code></a></td><td>Returns the identity and network settings of one device found by <a href="#update_device_list"><code>update_device_list</code></a>.</td></tr><tr class="chap"><th colspan="2" scope="colgroup"><a href="#connection"><span class="num">2</span>Connection &amp; System Management</a></th></tr><tr><td><a href="#m3ds"><code>M3DS</code></a></td><td>Creates the object for the M3DS sensor at <code>ip</code> without connecting to it.</td></tr><tr><td><a href="#m3ds-connect"><code>M3DS.connect</code></a></td><td>Opens the connection to the sensor and reads its identity.</td></tr><tr><td><a href="#m3ds-info"><code>M3DS.info</code></a></td><td>Returns the cached identity of the sensor and the connection state as a dictionary, without contacting the sensor.</td></tr><tr><td><a href="#m3ds-disconnect"><code>M3DS.disconnect</code></a></td><td>Closes the connection to the sensor and clears the cached identity attributes.</td></tr><tr><td><a href="#m3ds-get_sensor_status"><code>M3DS.get_sensor_status</code></a></td><td>Reads the status of the sensor, without changing the connection.</td></tr><tr><td><a href="#m3ds-is_connected"><code>M3DS.is_connected</code></a></td><td>Returns whether the sensor is connected, without changing the connection.</td></tr><tr><td><a href="#dll_version"><code>dll_version</code></a></td><td>Returns the version of the M3DS core library (SDK).</td></tr><tr><td><a href="#get_version"><code>get_version</code></a></td><td>Returns the version of the installed PyM3DS package, which is not the version of the M3DS core library.</td></tr><tr><td><a href="#library_path"><code>library_path</code></a></td><td>Returns the absolute path of the loaded M3DS core library.</td></tr><tr class="chap"><th colspan="2" scope="colgroup"><a href="#configuration"><span class="num">3</span>Device Configuration</a></th></tr><tr><td><a href="#m3ds-read_data"><code>M3DS.read_data</code></a></td><td>Reads a feature by its name and returns the raw response.</td></tr><tr><td><a href="#m3ds-write_data"><code>M3DS.write_data</code></a></td><td>Writes a feature value or executes a command, given as feature name and value.</td></tr><tr class="chap"><th colspan="2" scope="colgroup"><a href="#acquisition"><span class="num">4</span>Data Acquisition (Frame Handling)</a></th></tr><tr><td><a href="#m3ds-frame"><code>M3DS.frame</code></a></td><td>Opens the next frame and returns a context manager that yields it as a <code>Frame</code>.</td></tr><tr><td><a href="#frame-release"><code>Frame.release</code></a></td><td>Releases the frame back to the SDK; a second call does nothing.</td></tr><tr><td><a href="#frame-valid"><code>Frame.valid</code></a></td><td>Returns whether the <code>Frame</code> still owns its frame, that is, whether it has not been released yet.</td></tr><tr><td><a href="#frame-get_id"><code>Frame.get_id</code></a></td><td>Returns the identifier of the frame, which strictly increases across successively delivered frames.</td></tr><tr><td><a href="#frame-get_size"><code>Frame.get_size</code></a></td><td>Returns the total data size of the frame in bytes.</td></tr><tr><td><a href="#frame-list_components"><code>Frame.list_components</code></a></td><td>Returns the descriptors of all components of the frame, including the metadata chunk carrier.</td></tr><tr><td><a href="#frame-get_component_info_by_type"><code>Frame.get_component_info_by_type</code></a></td><td>Returns the descriptor of the component with the given semantic type, e.g. its width, height and data size.</td></tr><tr><td><a href="#frame-get_component_info_by_index"><code>Frame.get_component_info_by_index</code></a></td><td>Returns the descriptor of the component at the given index.</td></tr><tr><td><a href="#frame-list_chunks"><code>Frame.list_chunks</code></a></td><td>Returns the descriptors of all metadata chunks of the frame.</td></tr><tr class="chap"><th colspan="2" scope="colgroup"><a href="#extraction"><span class="num">5</span>Data Extraction</a></th></tr><tr><td><a href="#frame-get_range"><code>Frame.get_range</code></a></td><td>Returns the range plane of the frame, one XYZ coordinate per point.</td></tr><tr><td><a href="#frame-get_intensity"><code>Frame.get_intensity</code></a></td><td>Returns the intensity plane of the frame as 16-bit mono values.</td></tr><tr><td><a href="#frame-get_confidence"><code>Frame.get_confidence</code></a></td><td>Returns the confidence plane of the frame at the bit depth the firmware reports.</td></tr><tr><td><a href="#frame-get_component_by_type"><code>Frame.get_component_by_type</code></a></td><td>Returns the data of the component with the given semantic type.</td></tr><tr><td><a href="#frame-get_component_by_index"><code>Frame.get_component_by_index</code></a></td><td>Returns the data of the component at the given index.</td></tr><tr><td><a href="#frame-get_chunk_by_id"><code>Frame.get_chunk_by_id</code></a></td><td>Returns the raw bytes of the metadata chunk with the given chunk ID.</td></tr><tr><td><a href="#frame-get_chunk_by_index"><code>Frame.get_chunk_by_index</code></a></td><td>Returns the raw bytes of the metadata chunk at the given index.</td></tr><tr><td><a href="#frame-get_raw"><code>Frame.get_raw</code></a></td><td>Returns the whole raw payload of the frame.</td></tr><tr class="chap"><th colspan="2" scope="colgroup"><a href="#callbacks"><span class="num">6</span>Callbacks</a></th></tr><tr><td><a href="#m3ds-register_frame_callback"><code>M3DS.register_frame_callback</code></a></td><td>Registers a function that is called once per delivered frame, as an alternative to pulling frames with <a href="#m3ds-frame"><code>M3DS.frame</code></a>.</td></tr><tr><td><a href="#m3ds-unregister_frame_callback"><code>M3DS.unregister_frame_callback</code></a></td><td>Removes the registered frame callback; no further calls occur after it returns.</td></tr></tbody></table></div><div class="legend" role="group" aria-label="Legend"><strong>Legend</strong><span><code class="k">def</code> keyword</span><span><code class="t">str</code> type</span><span><code class="f">update_device_list</code> function</span><span><code class="s">"text"</code> string</span><span><code class="n">42</code> number</span><span><code class="m">MAX_COUNT</code> constant</span><span><code class="c"># comment</code> comment</span></div></section><section class="sec" id="discovery" aria-labelledby="h-discovery"><h2 id="h-discovery"><span class="num">1</span><span>Device Discovery &amp; Networking</span><span class="count">2 functions</span></h2><article class="fn" id="update_device_list" data-toc data-search="update_device_list scans the local network for m3ds sensors and returns how many were found. call it before `get_device_info`. wraps `sensor3d_updatedevicelist`.">
+<h3><a href="#update_device_list" aria-label="Link to update_device_list">update_device_list</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">update_device_list</span>() -&gt; <span class="t">int</span></code></pre>
+<p>Scans the local network for M3DS sensors and returns how many were found.</p>
+<p>Call it before <a href="#get_device_info"><code>get_device_info</code></a>.</p>
+<p>Wraps <code>Sensor3D_UpdateDeviceList</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>The number of devices found.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code>device_count = <a class="f" href="#update_device_list">update_device_list</a>()
+devices = [<a class="f" href="#get_device_info">get_device_info</a>(index) <span class="k">for </span>index in <span class="t">range</span>(device_count)]</code></pre></figure>
+
+</article><article class="fn" id="get_device_info" data-toc data-search="get_device_info returns the identity and network settings of one device found by `update_device_list`. wraps `sensor3d_getdeviceinfo`. `device_index`">
+<h3><a href="#get_device_info" aria-label="Link to get_device_info">get_device_info</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_device_info</span>(device_index: <span class="t">int</span>) -&gt; <span class="t">SensorInfo</span></code></pre>
+<p>Returns the identity and network settings of one device found by <a href="#update_device_list"><code>update_device_list</code></a>.</p>
+<p>Wraps <code>Sensor3D_GetDeviceInfo</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>device_index</code></td>
+<td>Index of the device, starting at 0. Call <a href="#update_device_list"><code>update_device_list</code></a> first.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>A <code>SensorInfo</code> with the identity and network settings of the device.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code>devices = [<a class="f" href="#get_device_info">get_device_info</a>(index) <span class="k">for </span>index in <span class="t">range</span>(device_count)]
+<span class="t">print</span>(<span class="s">f"\nFound {</span>device_count<span class="s">} sensor(s) on the network:"</span>)
+<span class="k">for </span>device in devices:
+    held_by = <span class="s">f"  (connected to {</span>device.connected_to<span class="s">})" </span><span class="k">if </span>device.connected_to <span class="k">else </span><span class="s">""
+    </span><span class="t">print</span>(<span class="s">f"  {</span>device.ip<span class="s">:15}  {</span>device.article_number<span class="s">}  serial {</span>device.serial_number<span class="s">}  "
+          f"firmware {</span>device.firmware_version<span class="s">}  {</span>device.device_state<span class="s">}{</span>held_by<span class="s">}"</span>)</code></pre></figure>
+
+</article></section><section class="sec" id="connection" aria-labelledby="h-connection"><h2 id="h-connection"><span class="num">2</span><span>Connection &amp; System Management</span><span class="count">9 functions</span></h2><article class="fn" id="m3ds" data-toc data-search="m3ds creates the object for the m3ds sensor at `ip` without connecting to it. when logging is enabled at info level, the object logs one line with the package name and version when it is created. it is a context manager: `with m3ds(ip) as sensor:` calls `m3ds.connect` on entry and `m3ds.disconnect` on exit. every sensor command is a method of this class (see the sensor command list in the appendix), and the identity attributes such as `article_number` stay empty until `m3ds.connect` succeeds (see the types appendix). `ip` `logger_name`">
+<h3><a href="#m3ds" aria-label="Link to M3DS">M3DS</a></h3>
+<pre class="sig"><code><span class="k">class </span><span class="t">M3DS</span>(
+    BaseSensor,
+    M3DSCommands):
+    <span class="k">def </span><span class="f">__init__</span>(<span class="k">self</span>, ip: <span class="t">str</span>, logger_name: <span class="t">str </span>= __name__) -&gt; <span class="k">None</span></code></pre>
+<p>Creates the object for the M3DS sensor at <code>ip</code> without connecting to it.</p>
+<p>When logging is enabled at INFO level, the object logs one line with the package name and version when it is created. It is a context manager: <code>with M3DS(ip) as sensor:</code> calls <a href="#m3ds-connect"><code>M3DS.connect</code></a> on entry and <a href="#m3ds-disconnect"><code>M3DS.disconnect</code></a> on exit. Every sensor command is a method of this class (see the sensor command list in the appendix), and the identity attributes such as <code>article_number</code> stay empty until <a href="#m3ds-connect"><code>M3DS.connect</code></a> succeeds (see the types appendix).</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ip</code></td>
+<td>IP address of the sensor, e.g. <code>"192.0.2.50"</code>.</td>
+</tr>
+<tr>
+<td><code>logger_name</code></td>
+<td>Name of the logger the object writes to. Default: the name of the module.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>A new, unconnected <a href="#m3ds"><code>M3DS</code></a> object.</p>
+
+<h4>Exceptions</h4><p>None.</p>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="c"># Leaving the with block disconnects, also when an exception is raised inside it.
+</span><span class="k">with </span><a class="f" href="#m3ds">M3DS</a>(ip) <span class="k">as </span>sensor:
+    <span class="t">print</span>(<span class="s">f"Connected: {</span>sensor.<span class="f">is_connected</span>()<span class="s">}"</span>)
+    <span class="t">print</span>(<span class="s">f"  article number    {</span>sensor.article_number<span class="s">}"</span>)
+    <span class="t">print</span>(<span class="s">f"  serial number     {</span>sensor.serial_number<span class="s">}"</span>)
+    <span class="t">print</span>(<span class="s">f"  firmware version  {</span>sensor.firmware_version<span class="s">}"</span>)
+    <span class="t">print</span>(<span class="s">f"  hardware version  {</span>sensor.hardware_version<span class="s">}"</span>)
+    <span class="t">print</span>(<span class="s">f"  MAC address       {</span>sensor.mac<span class="s">}"</span>)
+    <span class="t">print</span>(<span class="s">f"  camera chip       {</span>sensor.camera_width<span class="s">} x {</span>sensor.camera_height<span class="s">} pixels"</span>)</code></pre></figure>
+
+</article><article class="fn" id="m3ds-connect" data-toc data-search="m3ds.connect opens the connection to the sensor and reads its identity. after connecting, it caches the identity and camera size in the attributes of the object, which `m3ds.info` returns without contacting the sensor. if reading the identity fails, the connection is closed again and the original exception is raised, so a failed call never leaves the sensor connected. wraps `sensor3d_connect`. `timeout`">
+<h3><a href="#m3ds-connect" aria-label="Link to M3DS.connect">M3DS.connect</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">connect</span>(<span class="k">self</span>, timeout: <span class="t">int </span>= <span class="n">3000</span>) -&gt; <span class="k">None</span></code></pre>
+<p>Opens the connection to the sensor and reads its identity.</p>
+<p>After connecting, it caches the identity and camera size in the attributes of the object, which <a href="#m3ds-info"><code>M3DS.info</code></a> returns without contacting the sensor. If reading the identity fails, the connection is closed again and the original exception is raised, so a failed call never leaves the sensor connected.</p>
+<p>Wraps <code>Sensor3D_Connect</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeout</code></td>
+<td>Time in milliseconds during which the connection is attempted. Default: 3000.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>Nothing.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AlreadyConnectedException</code></td>
+<td>if the sensor is already connected.</td>
+</tr>
+<tr>
+<td><code>SensorConnectException</code></td>
+<td>if the connection could not be established.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if reading the sensor identity after connecting fails.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">try</span>:
+    <a class="f" href="#m3ds">M3DS</a>(args.unreachable_ip).<span class="f">connect</span>(timeout=<span class="n">1000</span>)
+<span class="k">except </span>SensorConnectException <span class="k">as </span>error:
+    <span class="t">print</span>(<span class="s">f"  Connect to {</span>args.unreachable_ip<span class="s">}: {</span><span class="t">type</span>(error).__name__<span class="s">}, {</span>error<span class="s">}"</span>)</code></pre></figure>
+
+</article><article class="fn" id="m3ds-info" data-toc data-search="m3ds.info returns the cached identity of the sensor and the connection state as a dictionary, without contacting the sensor. the identity values are the ones read by `m3ds.connect`, so they are empty strings until the sensor is connected.">
+<h3><a href="#m3ds-info" aria-label="Link to M3DS.info">M3DS.info</a></h3>
+<pre class="sig"><code><span class="p">@property
+</span><span class="k">def </span><span class="f">info</span>(<span class="k">self</span>) -&gt; <span class="t">dict</span></code></pre>
+<p>Returns the cached identity of the sensor and the connection state as a dictionary, without contacting the sensor.</p>
+<p>The identity values are the ones read by <a href="#m3ds-connect"><code>M3DS.connect</code></a>, so they are empty strings until the sensor is connected.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>A <code>dict</code> with the keys <code>ip</code>, <code>connected</code>, <code>article_number</code>, <code>serial_number</code>, <code>firmware_version</code>, <code>hardware_version</code> and <code>mac</code>.</p>
+
+<h4>Exceptions</h4><p>None.</p>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span><a class="f" href="#m3ds">M3DS</a>(<span class="s">"192.0.2.50"</span>) <span class="k">as </span>sensor:
+    <span class="t">print</span>(sensor.info[<span class="s">"article_number"</span>], sensor.info[<span class="s">"firmware_version"</span>])</code></pre></figure>
+
+</article><article class="fn" id="m3ds-disconnect" data-toc data-search="m3ds.disconnect closes the connection to the sensor and clears the cached identity attributes. calling it when the sensor is not connected does nothing. wraps `sensor3d_disconnect`.">
+<h3><a href="#m3ds-disconnect" aria-label="Link to M3DS.disconnect">M3DS.disconnect</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">disconnect</span>(<span class="k">self</span>) -&gt; <span class="k">None</span></code></pre>
+<p>Closes the connection to the sensor and clears the cached identity attributes.</p>
+<p>Calling it when the sensor is not connected does nothing.</p>
+<p>Wraps <code>Sensor3D_Disconnect</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>Nothing.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error while disconnecting.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code>sensor = <a class="f" href="#m3ds">M3DS</a>(<span class="s">"192.0.2.50"</span>)
+sensor.<span class="f">connect</span>()
+<span class="k">try</span>:
+    <span class="t">print</span>(sensor.<span class="f">GetTemperatureCPU</span>())
+<span class="k">finally</span>:
+    sensor.<span class="f">disconnect</span>()</code></pre></figure>
+
+</article><article class="fn" id="m3ds-get_sensor_status" data-toc data-search="m3ds.get_sensor_status reads the status of the sensor, without changing the connection. the sdk may set additional status bits, so test the result with `status &amp; sensorstatus.connected` rather than with `==`. wraps `sensor3d_getsensorstatus`.">
+<h3><a href="#m3ds-get_sensor_status" aria-label="Link to M3DS.get_sensor_status">M3DS.get_sensor_status</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_sensor_status</span>(<span class="k">self</span>) -&gt; <span class="t">SensorStatus</span></code></pre>
+<p>Reads the status of the sensor, without changing the connection.</p>
+<p>The SDK may set additional status bits, so test the result with <code>status &amp; SensorStatus.CONNECTED</code> rather than with <code>==</code>.</p>
+<p>Wraps <code>Sensor3D_GetSensorStatus</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>A <code>SensorStatus</code> flag, e.g. <code>SensorStatus.CONNECTED</code>.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error while reading the status.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">from </span>PyM3DS <span class="k">import </span><span class="t">SensorStatus
+
+</span><span class="k">if </span>sensor.<span class="f">get_sensor_status</span>() &amp; <span class="t">SensorStatus</span>.CONNECTED:
+    <span class="t">print</span>(<span class="s">"The sensor reports a connection."</span>)</code></pre></figure>
+
+</article><article class="fn" id="m3ds-is_connected" data-toc data-search="m3ds.is_connected returns whether the sensor is connected, without changing the connection. it returns `true` only if the connection is open and the sensor reports `sensorstatus.connected`. wraps `sensor3d_getsensorstatus`.">
+<h3><a href="#m3ds-is_connected" aria-label="Link to M3DS.is_connected">M3DS.is_connected</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">is_connected</span>(<span class="k">self</span>) -&gt; <span class="t">bool</span></code></pre>
+<p>Returns whether the sensor is connected, without changing the connection.</p>
+<p>It returns <code>True</code> only if the connection is open and the sensor reports <code>SensorStatus.CONNECTED</code>.</p>
+<p>Wraps <code>Sensor3D_GetSensorStatus</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p><code>True</code> while the sensor is connected, otherwise <code>False</code>.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error while reading the status of an open connection.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span><a class="f" href="#m3ds">M3DS</a>(ip) <span class="k">as </span>sensor:
+    <span class="t">print</span>(<span class="s">f"Connected: {</span>sensor.<span class="f">is_connected</span>()<span class="s">}"</span>)</code></pre></figure>
+
+</article><article class="fn" id="dll_version" data-toc data-search="dll_version returns the version of the m3ds core library (sdk). it needs no sensor connection. wraps `sensor3d_getversion`.">
+<h3><a href="#dll_version" aria-label="Link to dll_version">dll_version</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">dll_version</span>()</code></pre>
+<p>Returns the version of the M3DS core library (SDK).</p>
+<p>It needs no sensor connection.</p>
+<p>Wraps <code>Sensor3D_GetVersion</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>The version as a <code>str</code>.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="t">print</span>(<span class="s">f"PyM3DS {</span>PyM3DS.__version__<span class="s">}, core library {</span><a class="f" href="#dll_version">dll_version</a>()<span class="s">}"</span>)</code></pre></figure>
+
+</article><article class="fn" id="get_version" data-toc data-search="get_version returns the version of the installed pym3ds package, which is not the version of the m3ds core library. it needs no sensor connection. `pym3ds.__version__` holds the same value; `dll_version` returns the version of the core library.">
+<h3><a href="#get_version" aria-label="Link to get_version">get_version</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_version</span>() -&gt; <span class="t">str</span></code></pre>
+<p>Returns the version of the installed PyM3DS package, which is not the version of the M3DS core library.</p>
+<p>It needs no sensor connection. <code>PyM3DS.__version__</code> holds the same value; <a href="#dll_version"><code>dll_version</code></a> returns the version of the core library.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>The version, e.g. <code>"1.0.0.1"</code>, or <code>"Unknown"</code> if the package metadata cannot be found, e.g. in an uninstalled source tree.</p>
+
+<h4>Exceptions</h4><p>None.</p>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">import </span>PyM3DS
+
+<span class="t">print</span>(PyM3DS.<a class="f" href="#get_version">get_version</a>())   <span class="c"># e.g. 1.0.0.1, the same as PyM3DS.__version__</span></code></pre></figure>
+
+</article><article class="fn" id="library_path" data-toc data-search="library_path returns the absolute path of the loaded m3ds core library. that is the library bundled with the package or, if none is bundled for the platform, the file given in `m3ds_library_path`.">
+<h3><a href="#library_path" aria-label="Link to library_path">library_path</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">library_path</span>() -&gt; <span class="t">str</span></code></pre>
+<p>Returns the absolute path of the loaded M3DS core library.</p>
+<p>That is the library bundled with the package or, if none is bundled for the platform, the file given in <code class="m">M3DS_LIBRARY_PATH</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>The path as a <code>str</code>.</p>
+
+<h4>Exceptions</h4><p>None.</p>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="t">print</span>(<span class="s">f"  loaded from {</span>PyM3DS.<a class="f" href="#library_path">library_path</a>()<span class="s">}"</span>)</code></pre></figure>
+
+</article></section><section class="sec" id="configuration" aria-labelledby="h-configuration"><h2 id="h-configuration"><span class="num">3</span><span>Device Configuration</span><span class="count">2 functions</span></h2><p>Every sensor command is available as a method of <a href="#m3ds"><code>M3DS</code></a>, e.g. <code>sensor.SetExposureTime(10000)</code> or <code>sensor.GetTemperatureCPU()</code>. These methods convert the value to and from the type of the command; the sensor command list in the appendix lists all of them. <a href="#m3ds-read_data"><code>M3DS.read_data</code></a> and <a href="#m3ds-write_data"><code>M3DS.write_data</code></a> access the same settings by feature name, exactly as <code>Sensor3D_ReadData</code> and <code>Sensor3D_WriteData</code> take them.</p>
+<article class="fn" id="m3ds-read_data" data-toc data-search="m3ds.read_data reads a feature by its name and returns the raw response. wraps `sensor3d_readdata`. `command`">
+<h3><a href="#m3ds-read_data" aria-label="Link to M3DS.read_data">M3DS.read_data</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">read_data</span>(<span class="k">self</span>, command: <span class="t">str</span>) -&gt; <span class="t">bytes</span></code></pre>
+<p>Reads a feature by its name and returns the raw response.</p>
+<p>Wraps <code>Sensor3D_ReadData</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>command</code></td>
+<td>Name of the feature to read, e.g. <code>"ExposureTime"</code>.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>The raw response of the sensor as <code>bytes</code>, e.g. <code>b'20000'</code>.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NotConnectedException</code></td>
+<td>if the sensor is not connected.</td>
+</tr>
+<tr>
+<td><code>InvalidCommandTypeException</code></td>
+<td>if <code>command</code> is not a <code>str</code>.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the sensor reports an error, e.g. <code>SensorRetcode.FEATURE_NOT_FOUND</code> for an unknown command.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="t">print</span>(<span class="s">f"read_data('ExposureTime') -&gt; {</span>sensor.<span class="f">read_data</span>(<span class="s">'ExposureTime'</span>)<span class="s">!r}"</span>)</code></pre></figure>
+
+</article><article class="fn" id="m3ds-write_data" data-toc data-search="m3ds.write_data writes a feature value or executes a command, given as feature name and value. wraps `sensor3d_writedata`. `command`">
+<h3><a href="#m3ds-write_data" aria-label="Link to M3DS.write_data">M3DS.write_data</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">write_data</span>(<span class="k">self</span>, command: <span class="t">str</span>) -&gt; <span class="t">SensorRetcode</span></code></pre>
+<p>Writes a feature value or executes a command, given as feature name and value.</p>
+<p>Wraps <code>Sensor3D_WriteData</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>command</code></td>
+<td>Feature name and value, e.g. <code>"ExposureTime=15000"</code>.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p><code>SensorRetcode.OK</code> on success.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NotConnectedException</code></td>
+<td>if the sensor is not connected.</td>
+</tr>
+<tr>
+<td><code>InvalidCommandTypeException</code></td>
+<td>if <code>command</code> is not a <code>str</code>.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the sensor reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="c"># Raw access by feature name and value string, exactly as Sensor3D_ReadData/WriteData take them.
+</span>sensor.<span class="f">write_data</span>(<span class="s">"ExposureTime=15000"</span>)</code></pre></figure>
+
+</article></section><section class="sec" id="acquisition" aria-labelledby="h-acquisition"><h2 id="h-acquisition"><span class="num">4</span><span>Data Acquisition (Frame Handling)</span><span class="count">9 functions</span></h2><p>A frame holds the data of one acquisition. Open it with <a href="#m3ds-frame"><code>M3DS.frame</code></a>, or receive it in a frame callback; in both cases a <code>Frame</code> object gives access to its data until the frame is released.</p>
+<article class="fn" id="m3ds-frame" data-toc data-search="m3ds.frame opens the next frame and returns a context manager that yields it as a `frame`. the frame is released when the `with` block exits. all accessors of the `frame` read this one frame, so their results are consistent with each other. wraps `sensor3d_getframe`. start the acquisition with `setacquisitionstart()` first and, with `triggersource.software`, trigger the frame with `setsoftwaretrigger()`. if no frame arrives within `timeout`, the call raises `lowlevelexception` with `sensorretcode.data_not_available`. `timeout`">
+<h3><a href="#m3ds-frame" aria-label="Link to M3DS.frame">M3DS.frame</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">frame</span>(<span class="k">self</span>, timeout: <span class="t">int </span>= <span class="n">1000</span>) -&gt; <span class="t">ContextManager</span>[Frame]</code></pre>
+<p>Opens the next frame and returns a context manager that yields it as a <code>Frame</code>.</p>
+<p>The frame is released when the <code>with</code> block exits. All accessors of the <code>Frame</code> read this one frame, so their results are consistent with each other.</p>
+<p>Wraps <code>Sensor3D_GetFrame</code>.</p>
+<div class="wg-callout" role="note"><p class="wg-callout__title">Note</p>
+<p>Start the acquisition with <code>SetAcquisitionStart()</code> first and, with <code>TriggerSource.SOFTWARE</code>, trigger the frame with <code>SetSoftwareTrigger()</code>. If no frame arrives within <code>timeout</code>, the call raises <code>LowLevelException</code> with <code>SensorRetcode.DATA_NOT_AVAILABLE</code>.</p>
+</div>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeout</code></td>
+<td>Time in milliseconds to wait for the next frame. Default: 1000.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>A context manager that yields the <code>Frame</code> of the next acquired frame.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NotConnectedException</code></td>
+<td>if the sensor is not connected.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if no frame arrives within <code>timeout</code> (<code>SensorRetcode.DATA_NOT_AVAILABLE</code>), or if the SDK reports another error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code>sensor.<span class="f">SetAcquisitionStart</span>()
+<span class="k">try</span>:
+    sensor.<span class="f">SetSoftwareTrigger</span>()
+    <span class="c"># The frame is released when the with block ends; the arrays read from it stay valid.
+    </span><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=args.timeout) <span class="k">as </span>frame:
+        frame_id = frame.<span class="f">get_id</span>()
+        points = frame.<span class="f">get_range</span>()
+        intensity = frame.<span class="f">get_intensity</span>()
+        <span class="c"># Which components a frame carries depends on the configuration (ComponentEnable*).
+        </span>present_types = {info.type_id <span class="k">for </span>info in frame.<span class="f">list_components</span>()}
+        confidence = frame.<span class="f">get_confidence</span>() <span class="k">if </span><span class="t">ComponentType</span>.CONFIDENCE.value in present_types <span class="k">else None
+finally</span>:
+    sensor.<span class="f">SetAcquisitionStop</span>()</code></pre></figure>
+
+</article><article class="fn" id="frame-release" data-toc data-search="frame.release releases the frame back to the sdk; a second call does nothing. after the release, every accessor raises `framereleasedexception`. `m3ds.frame` and frame callbacks release their frame automatically. wraps `sensor3d_releaseframe`.">
+<h3><a href="#frame-release" aria-label="Link to Frame.release">Frame.release</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">release</span>(<span class="k">self</span>) -&gt; <span class="k">None</span></code></pre>
+<p>Releases the frame back to the SDK; a second call does nothing.</p>
+<p>After the release, every accessor raises <code>FrameReleasedException</code>. <a href="#m3ds-frame"><code>M3DS.frame</code></a> and frame callbacks release their frame automatically.</p>
+<p>Wraps <code>Sensor3D_ReleaseFrame</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>Nothing.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error while releasing the frame.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    points = frame.<span class="f">get_range</span>()
+<span class="c"># The with block released the frame; the array read from it stays valid.
+</span><span class="t">print</span>(points.shape)</code></pre></figure>
+
+</article><article class="fn" id="frame-valid" data-toc data-search="frame.valid returns whether the `frame` still owns its frame, that is, whether it has not been released yet.">
+<h3><a href="#frame-valid" aria-label="Link to Frame.valid">Frame.valid</a></h3>
+<pre class="sig"><code><span class="p">@property
+</span><span class="k">def </span><span class="f">valid</span>(<span class="k">self</span>) -&gt; <span class="t">bool</span></code></pre>
+<p>Returns whether the <code>Frame</code> still owns its frame, that is, whether it has not been released yet.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p><code>True</code> while the frame is open, <code>False</code> once it is released.</p>
+
+<h4>Exceptions</h4><p>None.</p>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    <span class="t">print</span>(frame.valid)   <span class="c"># True
+</span><span class="t">print</span>(frame.valid)       <span class="c"># False: the frame was released at the end of the with block</span></code></pre></figure>
+
+</article><article class="fn" id="frame-get_id" data-toc data-search="frame.get_id returns the identifier of the frame, which strictly increases across successively delivered frames. wraps `sensor3d_framegetid`.">
+<h3><a href="#frame-get_id" aria-label="Link to Frame.get_id">Frame.get_id</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_id</span>(<span class="k">self</span>) -&gt; <span class="t">int</span></code></pre>
+<p>Returns the identifier of the frame, which strictly increases across successively delivered frames.</p>
+<p>Wraps <code>Sensor3D_FrameGetID</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>The frame ID as an <code>int</code>.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">def </span><span class="f">wait_for_frame</span>(timeout_ms: <span class="t">int</span>) -&gt; <span class="t">int</span>:
+    <span class="k">with </span>sensor.<span class="f">frame</span>(timeout=timeout_ms) <span class="k">as </span>frame:
+        <span class="k">return </span>frame.<span class="f">get_id</span>()</code></pre></figure>
+
+</article><article class="fn" id="frame-get_size" data-toc data-search="frame.get_size returns the total data size of the frame in bytes. it equals the sum of `data_size_bytes` over all components and the length of the payload returned by `frame.get_raw`. wraps `sensor3d_framegetdatasizebytes`.">
+<h3><a href="#frame-get_size" aria-label="Link to Frame.get_size">Frame.get_size</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_size</span>(<span class="k">self</span>) -&gt; <span class="t">int</span></code></pre>
+<p>Returns the total data size of the frame in bytes.</p>
+<p>It equals the sum of <code>data_size_bytes</code> over all components and the length of the payload returned by <a href="#frame-get_raw"><code>Frame.get_raw</code></a>.</p>
+<p>Wraps <code>Sensor3D_FrameGetDataSizeBytes</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>The size in bytes.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    <span class="t">print</span>(<span class="s">f"Frame {</span>frame.<span class="f">get_id</span>()<span class="s">}: {</span>frame.<span class="f">get_size</span>()<span class="s">} bytes"</span>)</code></pre></figure>
+
+</article><article class="fn" id="frame-list_components" data-toc data-search="frame.list_components returns the descriptors of all components of the frame, including the metadata chunk carrier. the chunk carrier has `is_chunk` = 1; read the chunks it carries with `frame.list_chunks` and the `get_chunk_by_*` methods. wraps `sensor3d_framegetnrcomponents`.">
+<h3><a href="#frame-list_components" aria-label="Link to Frame.list_components">Frame.list_components</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">list_components</span>(<span class="k">self</span>) -&gt; <span class="t">list</span>[<span class="t">ComponentInfo</span>]</code></pre>
+<p>Returns the descriptors of all components of the frame, including the metadata chunk carrier.</p>
+<p>The chunk carrier has <code>is_chunk</code> = 1; read the chunks it carries with <a href="#frame-list_chunks"><code>Frame.list_chunks</code></a> and the <code>get_chunk_by_*</code> methods.</p>
+<p>Wraps <code>Sensor3D_FrameGetNrComponents</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>A list with one <code>ComponentInfo</code> per component, the chunk carrier included.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    <span class="k">for </span>info in frame.<span class="f">list_components</span>():
+        <span class="t">print</span>(info.index, info.type_id, info.width, info.height, info.is_chunk)</code></pre></figure>
+
+</article><article class="fn" id="frame-get_component_info_by_type" data-toc data-search="frame.get_component_info_by_type returns the descriptor of the component with the given semantic type, e.g. its width, height and data size. wraps `sensor3d_framegetcomponentinfobyindex`. `component_type`">
+<h3><a href="#frame-get_component_info_by_type" aria-label="Link to Frame.get_component_info_by_type">Frame.get_component_info_by_type</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_component_info_by_type</span>(<span class="k">self</span>, component_type: <span class="t">ComponentType</span>) -&gt; <span class="t">ComponentInfo</span></code></pre>
+<p>Returns the descriptor of the component with the given semantic type, e.g. its width, height and data size.</p>
+<p>Wraps <code>Sensor3D_FrameGetComponentInfoByIndex</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component_type</code></td>
+<td>Semantic type of the component to look up.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>The <code>ComponentInfo</code> of the matching component.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>ComponentNotFoundException</code></td>
+<td>if the frame has no component of <code>component_type</code>.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=args.timeout) <span class="k">as </span>frame:
+    info = frame.<span class="f">get_component_info_by_type</span>(<span class="t">ComponentType</span>.INTENSITY)
+    image = frame.<span class="f">get_intensity</span>().<span class="f">reshape</span>((info.height, info.width))</code></pre></figure>
+
+</article><article class="fn" id="frame-get_component_info_by_index" data-toc data-search="frame.get_component_info_by_index returns the descriptor of the component at the given index. wraps `sensor3d_framegetcomponentinfobyindex`. `index`">
+<h3><a href="#frame-get_component_info_by_index" aria-label="Link to Frame.get_component_info_by_index">Frame.get_component_info_by_index</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_component_info_by_index</span>(<span class="k">self</span>, index: <span class="t">int</span>) -&gt; <span class="t">ComponentInfo</span></code></pre>
+<p>Returns the descriptor of the component at the given index.</p>
+<p>Wraps <code>Sensor3D_FrameGetComponentInfoByIndex</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index</code></td>
+<td>Index of the component within the frame, starting at 0.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>The <code>ComponentInfo</code> of the component at <code>index</code>.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    info = frame.<span class="f">get_component_info_by_index</span>(<span class="n">0</span>)
+    <span class="t">print</span>(info.format_name, info.data_size_bytes)</code></pre></figure>
+
+</article><article class="fn" id="frame-list_chunks" data-toc data-search="frame.list_chunks returns the descriptors of all metadata chunks of the frame. wraps `sensor3d_framegetnrchunks`.">
+<h3><a href="#frame-list_chunks" aria-label="Link to Frame.list_chunks">Frame.list_chunks</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">list_chunks</span>(<span class="k">self</span>) -&gt; <span class="t">list</span>[ChunkInfo]</code></pre>
+<p>Returns the descriptors of all metadata chunks of the frame.</p>
+<p>Wraps <code>Sensor3D_FrameGetNrChunks</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>A list with one <code>ChunkInfo</code> per chunk.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    <span class="k">for </span>chunk in frame.<span class="f">list_chunks</span>():
+        <span class="t">print</span>(<span class="s">f"chunk {</span>chunk.chunk_id<span class="s">:#010x}: {</span>chunk.size_bytes<span class="s">} bytes"</span>)</code></pre></figure>
+
+</article></section><section class="sec" id="extraction" aria-labelledby="h-extraction"><h2 id="h-extraction"><span class="num">5</span><span>Data Extraction</span><span class="count">8 functions</span></h2><p>A frame consists of components, such as the range (point cloud), intensity and confidence planes, and of metadata chunks such as the acquisition timestamp. Read components with the shortcut methods, by semantic type or by index; every component read can write into an existing array (<code>reuse_array</code>), so a capture loop can avoid a new allocation per frame.</p>
+<p>The chunk IDs are available as the enum <code>ChunkId</code> (<code>TIMESTAMP</code>, <code>CRC32</code>, <code>OVERTRIGGER</code>), e.g. <code>frame.get_chunk_by_id(ChunkId.TIMESTAMP)</code>.</p>
+<article class="fn" id="frame-get_range" data-toc data-search="frame.get_range returns the range plane of the frame, one xyz coordinate per point. it is equivalent to `frame.get_component_by_type` with `componenttype.range`. wraps `sensor3d_framegetcomponentdatabyindex`. a point cloud needs the 3d acquisition engine (`acquisitionengine.acquisition_engine_3d`). use `stacksize.stack_size_23` with `engine3d.stripe`, and `stacksize.stack_size_14` or `stacksize.stack_size_26` with `engine3d.phase`. `reuse_array`">
+<h3><a href="#frame-get_range" aria-label="Link to Frame.get_range">Frame.get_range</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_range</span>(<span class="k">self</span>, reuse_array: <span class="t">np</span>.ndarray | <span class="k">None </span>= <span class="k">None</span>) -&gt; <span class="t">np</span>.ndarray</code></pre>
+<p>Returns the range plane of the frame, one XYZ coordinate per point.</p>
+<p>It is equivalent to <a href="#frame-get_component_by_type"><code>Frame.get_component_by_type</code></a> with <code>ComponentType.RANGE</code>.</p>
+<p>Wraps <code>Sensor3D_FrameGetComponentDataByIndex</code>.</p>
+<div class="wg-callout" role="note"><p class="wg-callout__title">Note</p>
+<p>A point cloud needs the 3D acquisition engine (<code>AcquisitionEngine.ACQUISITION_ENGINE_3D</code>). Use <code>StackSize.STACK_SIZE_23</code> with <code>Engine3D.STRIPE</code>, and <code>StackSize.STACK_SIZE_14</code> or <code>StackSize.STACK_SIZE_26</code> with <code>Engine3D.PHASE</code>.</p>
+</div>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reuse_array</code></td>
+<td>Existing <code>float32</code> array of shape (N, 3) to read into. Optional; omit it to get a new array.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>A <code>float32</code> NumPy array of shape (N, 3), one XYZ coordinate per point.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>ComponentNotFoundException</code></td>
+<td>if the frame has no range component.</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>if <code>reuse_array</code> is not a NumPy array.</td>
+</tr>
+<tr>
+<td><code>ValueError</code></td>
+<td>if <code>reuse_array</code> does not match the component's type and shape, or is not writable and contiguous.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=args.timeout) <span class="k">as </span>frame:
+    points = frame.<span class="f">get_range</span>()
+    intensity = frame.<span class="f">get_intensity</span>()</code></pre></figure>
+
+</article><article class="fn" id="frame-get_intensity" data-toc data-search="frame.get_intensity returns the intensity plane of the frame as 16-bit mono values. it is equivalent to `frame.get_component_by_type` with `componenttype.intensity`. wraps `sensor3d_framegetcomponentdatabyindex`. `reuse_array`">
+<h3><a href="#frame-get_intensity" aria-label="Link to Frame.get_intensity">Frame.get_intensity</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_intensity</span>(<span class="k">self</span>, reuse_array: <span class="t">np</span>.ndarray | <span class="k">None </span>= <span class="k">None</span>) -&gt; <span class="t">np</span>.ndarray</code></pre>
+<p>Returns the intensity plane of the frame as 16-bit mono values.</p>
+<p>It is equivalent to <a href="#frame-get_component_by_type"><code>Frame.get_component_by_type</code></a> with <code>ComponentType.INTENSITY</code>.</p>
+<p>Wraps <code>Sensor3D_FrameGetComponentDataByIndex</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reuse_array</code></td>
+<td>Existing <code>uint16</code> array of shape (N,) to read into. Optional; omit it to get a new array.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>A <code>uint16</code> NumPy array of shape (N,).</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>ComponentNotFoundException</code></td>
+<td>if the frame has no intensity component.</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>if <code>reuse_array</code> is not a NumPy array.</td>
+</tr>
+<tr>
+<td><code>ValueError</code></td>
+<td>if <code>reuse_array</code> does not match the component's type and shape, or is not writable and contiguous.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">for </span>brightness in args.brightness:
+    sensor.<span class="f">SetLightBrightness</span>(brightness)
+    sensor.<span class="f">SetSoftwareTrigger</span>()
+    <span class="k">with </span>sensor.<span class="f">frame</span>(timeout=args.timeout) <span class="k">as </span>frame:
+        points = frame.<span class="f">get_range</span>()
+        intensity = frame.<span class="f">get_intensity</span>()
+    valid_share = <span class="n">100 </span>* <span class="t">np</span>.<span class="f">count_nonzero</span>(points[:, <span class="n">2</span>]) / <span class="t">len</span>(points)
+    <span class="t">print</span>(<span class="s">f"  {</span>brightness<span class="s">:3} %: mean intensity {</span>intensity.<span class="f">mean</span>()<span class="s">:7.1f}, valid points {</span>valid_share<span class="s">:5.1f} %"</span>)</code></pre></figure>
+
+</article><article class="fn" id="frame-get_confidence" data-toc data-search="frame.get_confidence returns the confidence plane of the frame at the bit depth the firmware reports. it is equivalent to `frame.get_component_by_type` with `componenttype.confidence`. wraps `sensor3d_framegetcomponentdatabyindex`. `reuse_array`">
+<h3><a href="#frame-get_confidence" aria-label="Link to Frame.get_confidence">Frame.get_confidence</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_confidence</span>(<span class="k">self</span>, reuse_array: <span class="t">np</span>.ndarray | <span class="k">None </span>= <span class="k">None</span>) -&gt; <span class="t">np</span>.ndarray</code></pre>
+<p>Returns the confidence plane of the frame at the bit depth the firmware reports.</p>
+<p>It is equivalent to <a href="#frame-get_component_by_type"><code>Frame.get_component_by_type</code></a> with <code>ComponentType.CONFIDENCE</code>.</p>
+<p>Wraps <code>Sensor3D_FrameGetComponentDataByIndex</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reuse_array</code></td>
+<td>Existing array of the component's type and shape to read into. Optional; omit it to get a new array.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>An unsigned integer NumPy array of shape (N,). Its type follows the component's <code>bits_per_pixel</code>, e.g. <code>uint8</code> for 8-bit confidence.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>ComponentNotFoundException</code></td>
+<td>if the frame has no confidence component.</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>if <code>reuse_array</code> is not a NumPy array.</td>
+</tr>
+<tr>
+<td><code>ValueError</code></td>
+<td>if <code>reuse_array</code> does not match the component's type and shape, or is not writable and contiguous.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="c"># Which components a frame carries depends on the configuration (ComponentEnable*).
+</span>present_types = {info.type_id <span class="k">for </span>info in frame.<span class="f">list_components</span>()}
+confidence = frame.<span class="f">get_confidence</span>() <span class="k">if </span><span class="t">ComponentType</span>.CONFIDENCE.value in present_types <span class="k">else None</span></code></pre></figure>
+
+</article><article class="fn" id="frame-get_component_by_type" data-toc data-search="frame.get_component_by_type returns the data of the component with the given semantic type. it reads the same data as `frame.get_component_by_index` for the index of that component. wraps `sensor3d_framegetcomponentdatabyindex`. `component_type` `reuse_array`">
+<h3><a href="#frame-get_component_by_type" aria-label="Link to Frame.get_component_by_type">Frame.get_component_by_type</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_component_by_type</span>(
+    <span class="k">self</span>,
+    component_type: <span class="t">ComponentType</span>,
+    reuse_array: <span class="t">np</span>.ndarray | <span class="k">None </span>= <span class="k">None</span>) -&gt; <span class="t">np</span>.ndarray</code></pre>
+<p>Returns the data of the component with the given semantic type.</p>
+<p>It reads the same data as <a href="#frame-get_component_by_index"><code>Frame.get_component_by_index</code></a> for the index of that component.</p>
+<p>Wraps <code>Sensor3D_FrameGetComponentDataByIndex</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component_type</code></td>
+<td>Semantic type of the component: <code>ComponentType.RANGE</code>, <code>ComponentType.INTENSITY</code> or <code>ComponentType.CONFIDENCE</code>.</td>
+</tr>
+<tr>
+<td><code>reuse_array</code></td>
+<td>Existing array of the component's type and shape to read into. Optional; omit it to get a new array.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>A NumPy array with the data of the component; <a href="#frame-get_component_by_index"><code>Frame.get_component_by_index</code></a> lists the types and shapes.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>ComponentNotFoundException</code></td>
+<td>if the frame has no component of <code>component_type</code>.</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>if <code>reuse_array</code> is not a NumPy array.</td>
+</tr>
+<tr>
+<td><code>ValueError</code></td>
+<td>if <code>reuse_array</code> does not match the component's type and shape, or is not writable and contiguous.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">from </span>PyM3DS <span class="k">import </span><span class="t">ComponentType
+
+</span><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    points = frame.<span class="f">get_component_by_type</span>(<span class="t">ComponentType</span>.RANGE)   <span class="c"># the same data as frame.get_range()</span></code></pre></figure>
+
+</article><article class="fn" id="frame-get_component_by_index" data-toc data-search="frame.get_component_by_index returns the data of the component at the given index. wraps `sensor3d_framegetcomponentdatabyindex`. `index` `reuse_array`">
+<h3><a href="#frame-get_component_by_index" aria-label="Link to Frame.get_component_by_index">Frame.get_component_by_index</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_component_by_index</span>(
+    <span class="k">self</span>,
+    index: <span class="t">int</span>,
+    reuse_array: <span class="t">np</span>.ndarray | <span class="k">None </span>= <span class="k">None</span>) -&gt; <span class="t">np</span>.ndarray</code></pre>
+<p>Returns the data of the component at the given index.</p>
+<p>Wraps <code>Sensor3D_FrameGetComponentDataByIndex</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index</code></td>
+<td>Index of the component within the frame, starting at 0.</td>
+</tr>
+<tr>
+<td><code>reuse_array</code></td>
+<td>Existing writable, C-contiguous array of the component's type and shape (see <a href="#frame-get_component_info_by_index"><code>Frame.get_component_info_by_index</code></a>), e.g. from <code>numpy.empty</code>. Optional; omit it to get a new array.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>A NumPy array with the data of the component: <code>float32</code> of shape (N, 3) for the range, <code>uint16</code> of shape (N,) for the intensity, and unsigned integers at the firmware's bit depth for other single-channel components.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>if <code>reuse_array</code> is not a NumPy array.</td>
+</tr>
+<tr>
+<td><code>ValueError</code></td>
+<td>if <code>reuse_array</code> does not match the component's type and shape, or is not writable and contiguous.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    <span class="k">for </span>info in frame.<span class="f">list_components</span>():
+        <span class="k">if </span>not info.is_chunk:   <span class="c"># the chunk carrier is read with the chunk methods
+            </span>data = frame.<span class="f">get_component_by_index</span>(info.index)
+            <span class="t">print</span>(info.type_id, data.dtype, data.shape)</code></pre></figure>
+
+</article><article class="fn" id="frame-get_chunk_by_id" data-toc data-search="frame.get_chunk_by_id returns the raw bytes of the metadata chunk with the given chunk id. wraps `sensor3d_framegetchunkdata`. `chunk_id`">
+<h3><a href="#frame-get_chunk_by_id" aria-label="Link to Frame.get_chunk_by_id">Frame.get_chunk_by_id</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_chunk_by_id</span>(<span class="k">self</span>, chunk_id: <span class="t">int</span>) -&gt; <span class="t">bytes</span></code></pre>
+<p>Returns the raw bytes of the metadata chunk with the given chunk ID.</p>
+<p>Wraps <code>Sensor3D_FrameGetChunkData</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chunk_id</code></td>
+<td>Chunk ID, e.g. <code>ChunkId.TIMESTAMP</code>, or the <code>chunk_id</code> of a <code>ChunkInfo</code> from <a href="#frame-list_chunks"><code>Frame.list_chunks</code></a>.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>The raw bytes of the chunk.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error, e.g. <code>SensorRetcode.DATA_NOT_AVAILABLE</code> if the frame has no chunk with this ID.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">from </span>PyM3DS <span class="k">import </span>ChunkId, LowLevelException, <span class="t">SensorRetcode
+
+</span><span class="k">try</span>:
+    <span class="c"># Acquisition timestamp in nanoseconds, 8 bytes little-endian.
+    </span>timestamp_ns = <span class="t">int</span>.<span class="f">from_bytes</span>(frame.<span class="f">get_chunk_by_id</span>(ChunkId.TIMESTAMP)[:<span class="n">8</span>], <span class="s">"little"</span>)
+<span class="k">except </span>LowLevelException <span class="k">as </span>error:
+    <span class="k">if </span>error.return_code != <span class="t">SensorRetcode</span>.<span class="m">DATA_NOT_AVAILABLE</span>:
+        <span class="k">raise
+    </span>timestamp_ns = <span class="k">None  </span><span class="c"># this frame carries no timestamp chunk</span></code></pre></figure>
+
+</article><article class="fn" id="frame-get_chunk_by_index" data-toc data-search="frame.get_chunk_by_index returns the raw bytes of the metadata chunk at the given index. wraps `sensor3d_framegetchunkdatabyindex`. `index`">
+<h3><a href="#frame-get_chunk_by_index" aria-label="Link to Frame.get_chunk_by_index">Frame.get_chunk_by_index</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_chunk_by_index</span>(<span class="k">self</span>, index: <span class="t">int</span>) -&gt; <span class="t">bytes</span></code></pre>
+<p>Returns the raw bytes of the metadata chunk at the given index.</p>
+<p>Wraps <code>Sensor3D_FrameGetChunkDataByIndex</code>.</p>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index</code></td>
+<td>Index of the chunk within the frame, starting at 0.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>The raw bytes of the chunk.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    <span class="k">for </span>chunk in frame.<span class="f">list_chunks</span>():
+        data = frame.<span class="f">get_chunk_by_index</span>(chunk.index)   <span class="c"># len(data) == chunk.size_bytes</span></code></pre></figure>
+
+</article><article class="fn" id="frame-get_raw" data-toc data-search="frame.get_raw returns the whole raw payload of the frame. its length equals `frame.get_size`. wraps `sensor3d_framegetrawdata`.">
+<h3><a href="#frame-get_raw" aria-label="Link to Frame.get_raw">Frame.get_raw</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">get_raw</span>(<span class="k">self</span>) -&gt; <span class="t">bytes</span></code></pre>
+<p>Returns the whole raw payload of the frame.</p>
+<p>Its length equals <a href="#frame-get_size"><code>Frame.get_size</code></a>.</p>
+<p>Wraps <code>Sensor3D_FrameGetRawData</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>The raw payload as <code>bytes</code>.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td>if the frame has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">with </span>sensor.<span class="f">frame</span>(timeout=<span class="n">5000</span>) <span class="k">as </span>frame:
+    payload = frame.<span class="f">get_raw</span>()
+    <span class="k">assert </span><span class="t">len</span>(payload) == frame.<span class="f">get_size</span>()</code></pre></figure>
+
+</article></section><section class="sec" id="callbacks" aria-labelledby="h-callbacks"><h2 id="h-callbacks"><span class="num">6</span><span>Callbacks</span><span class="count">2 functions</span></h2><article class="fn" id="m3ds-register_frame_callback" data-toc data-search="m3ds.register_frame_callback registers a function that is called once per delivered frame, as an alternative to pulling frames with `m3ds.frame`. the registration stays active until `m3ds.unregister_frame_callback` is called. an exception raised inside the callback is logged and does not reach the sdk. wraps `sensor3d_registerframecallback`. the callback runs on the sdk&#x27;s internal receive thread, so keep it fast. the `frame` is released as soon as the callback returns, so do not keep it; the arrays read from it belong to python and stay valid. `callback`">
+<h3><a href="#m3ds-register_frame_callback" aria-label="Link to M3DS.register_frame_callback">M3DS.register_frame_callback</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">register_frame_callback</span>(<span class="k">self</span>, callback: <span class="t">Callable</span>[[Frame], <span class="k">None</span>]) -&gt; <span class="k">None</span></code></pre>
+<p>Registers a function that is called once per delivered frame, as an alternative to pulling frames with <a href="#m3ds-frame"><code>M3DS.frame</code></a>.</p>
+<p>The registration stays active until <a href="#m3ds-unregister_frame_callback"><code>M3DS.unregister_frame_callback</code></a> is called. An exception raised inside the callback is logged and does not reach the SDK.</p>
+<p>Wraps <code>Sensor3D_RegisterFrameCallback</code>.</p>
+<div class="wg-callout wg-callout--warning" role="alert"><p class="wg-callout__title">Warning</p>
+<p>The callback runs on the SDK's internal receive thread, so keep it fast. The <code>Frame</code> is released as soon as the callback returns, so do not keep it; the arrays read from it belong to Python and stay valid.</p>
+</div>
+
+<h4>Parameters</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>callback</code></td>
+<td>Function called with the <code>Frame</code> of each delivered frame.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>Returns</h4><p>Nothing.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NotConnectedException</code></td>
+<td>if the sensor is not connected.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error while registering the callback.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">def </span><span class="f">on_frame</span>(frame: Frame) -&gt; <span class="k">None</span>:
+    <span class="k">nonlocal </span>dropped_count
+    <span class="k">try</span>:
+        <span class="c"># Acquisition timestamp in nanoseconds, 8 bytes little-endian.
+        </span>timestamp_ns = <span class="t">int</span>.<span class="f">from_bytes</span>(frame.<span class="f">get_chunk_by_id</span>(ChunkId.TIMESTAMP)[:<span class="n">8</span>], <span class="s">"little"</span>)
+    <span class="k">except </span>LowLevelException <span class="k">as </span>error:
+        <span class="k">if </span>error.return_code != <span class="t">SensorRetcode</span>.<span class="m">DATA_NOT_AVAILABLE</span>:
+            <span class="k">raise
+        </span>timestamp_ns = <span class="k">None  </span><span class="c"># this frame carries no timestamp chunk
+    </span><span class="k">try</span>:
+        received.<span class="f">put_nowait</span>((frame.<span class="f">get_id</span>(), timestamp_ns, frame.<span class="f">get_range</span>()))
+    <span class="k">except </span>queue.Full:
+        dropped_count += <span class="n">1  </span><span class="c"># the main thread is too slow: drop rather than block the SDK thread</span></code></pre></figure>
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="c"># Register before starting, so no frame is delivered without a receiver.
+</span>sensor.<span class="f">register_frame_callback</span>(on_frame)
+sensor.<span class="f">SetAcquisitionStart</span>()</code></pre></figure>
+
+</article><article class="fn" id="m3ds-unregister_frame_callback" data-toc data-search="m3ds.unregister_frame_callback removes the registered frame callback; no further calls occur after it returns. wraps `sensor3d_unregisterframecallback`.">
+<h3><a href="#m3ds-unregister_frame_callback" aria-label="Link to M3DS.unregister_frame_callback">M3DS.unregister_frame_callback</a></h3>
+<pre class="sig"><code><span class="k">def </span><span class="f">unregister_frame_callback</span>(<span class="k">self</span>) -&gt; <span class="k">None</span></code></pre>
+<p>Removes the registered frame callback; no further calls occur after it returns.</p>
+<p>Wraps <code>Sensor3D_UnregisterFrameCallback</code>.</p>
+
+<h4>Parameters</h4><p>None.</p>
+
+<h4>Returns</h4><p>Nothing.</p>
+
+<h4>Exceptions</h4><div class="wg-scroll"><table class="kv">
+<thead>
+<tr>
+<th>Exception</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NotConnectedException</code></td>
+<td>if the sensor is not connected.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td>if the SDK reports an error.</td>
+</tr>
+</tbody>
+</table></div>
+
+<figure class="code"><figcaption><span>Example</span><button class="copy" type="button">Copy</button></figcaption><pre><code><span class="k">finally</span>:
+    sensor.<span class="f">SetAcquisitionStop</span>()
+    sensor.<span class="f">unregister_frame_callback</span>()</code></pre></figure>
+
+</article></section><section class="sec static" id="exceptions" aria-labelledby="h-exceptions"><h2 id="h-exceptions"><span class="num">A</span><span>Exceptions</span></h2><p>All PyM3DS exceptions derive from <code>SensorException</code>, except <code>LoggingStarted</code>.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>Base class</th>
+<th>Raised when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SensorException</code></td>
+<td><code>Exception</code></td>
+<td>Base class of the PyM3DS exceptions.</td>
+</tr>
+<tr>
+<td><code>SensorConnectException</code></td>
+<td><code>SensorException</code></td>
+<td>The connection could not be established, e.g. because of a wrong IP address or a sensor that is not powered up.</td>
+</tr>
+<tr>
+<td><code>AlreadyConnectedException</code></td>
+<td><code>SensorException</code></td>
+<td><a href="#m3ds-connect"><code>M3DS.connect</code></a> is called while the sensor is already connected.</td>
+</tr>
+<tr>
+<td><code>NotConnectedException</code></td>
+<td><code>SensorException</code></td>
+<td>A method that needs a connection is called while the sensor is not connected.</td>
+</tr>
+<tr>
+<td><code>InvalidCommandTypeException</code></td>
+<td><code>SensorException</code></td>
+<td><a href="#m3ds-read_data"><code>M3DS.read_data</code></a> or <a href="#m3ds-write_data"><code>M3DS.write_data</code></a> gets a command that is not a <code>str</code>.</td>
+</tr>
+<tr>
+<td><code>ComponentNotFoundException</code></td>
+<td><code>SensorException</code></td>
+<td>A frame has no component of the requested type.</td>
+</tr>
+<tr>
+<td><code>FrameReleasedException</code></td>
+<td><code>SensorException</code></td>
+<td>A <code>Frame</code> is accessed after it has been released.</td>
+</tr>
+<tr>
+<td><code>LowLevelException</code></td>
+<td><code>SensorException</code></td>
+<td>The SDK returns an error code. The message shows the name and the number of the code, and <code>return_code</code> holds it as a <code>SensorRetcode</code>.</td>
+</tr>
+<tr>
+<td><code>AcquisitionNotStartedException</code></td>
+<td><code>SensorException</code></td>
+<td>Not raised by this version of PyM3DS. According to its docstring, it is meant for reading a point cloud while the acquisition is not started.</td>
+</tr>
+<tr>
+<td><code>NoDevicesFoundException</code></td>
+<td><code>SensorException</code></td>
+<td>Not raised by this version of PyM3DS. According to its docstring, it is meant for the case that no device is found on the network.</td>
+</tr>
+<tr>
+<td><code>LoggingStarted</code></td>
+<td><code>Exception</code></td>
+<td>Not raised by this version of PyM3DS. According to its docstring, it is meant for an operation that is not allowed while logging is started.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="sec static" id="commands" aria-labelledby="h-commands"><h2 id="h-commands"><span class="num">B</span><span>Sensor commands</span></h2><p><a href="#m3ds"><code>M3DS</code></a> provides one method per sensor command, generated from the command table <code>sensor_commands</code>. A <code>Get</code> method reads the value and returns it as the listed type; a <code>Set</code> method writes the value and returns <code>SensorRetcode.OK</code> on success. Both raise <code>NotConnectedException</code> if the sensor is not connected and <code>LowLevelException</code> if the sensor reports an error. The notes come from the README.</p>
+<p>The method names follow from the command name: <strong>read</strong> is <code>Get&lt;Command&gt;</code>, <strong>write</strong> is <code>Set&lt;Command&gt;</code>, and <strong>limits</strong> are <code>Get&lt;Command&gt;Min</code> and <code>Get&lt;Command&gt;Max</code>. For example, <code>ExposureTime</code> provides <code>GetExposureTime</code>, <code>SetExposureTime</code>, <code>GetExposureTimeMin</code> and <code>GetExposureTimeMax</code>. The meaning and the value ranges of the commands are described in the interface protocol of the sensor, <code>Interface_Protocol_SDK_M3DS_EN.pdf</code>.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Access</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AcquisitionEngine</code></td>
+<td>read, write, limits</td>
+<td><code>AcquisitionEngine</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AcquisitionFrameRate</code></td>
+<td>read, write, limits</td>
+<td><code>int</code> or <code>float</code></td>
+<td>0.1 to 4.1 Hz.</td>
+</tr>
+<tr>
+<td><code>AcquisitionMode</code></td>
+<td>read, write, limits</td>
+<td><code>AcquisitionMode</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AcquisitionPriority</code></td>
+<td>read, write</td>
+<td><code>AcquisitionPriority</code></td>
+<td><code>FAST</code> only when <code>Engine3D</code> is <code>PHASE</code>.</td>
+</tr>
+<tr>
+<td><code>AcquisitionStart</code></td>
+<td>write</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AcquisitionStop</code></td>
+<td>write</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AutoAdjust</code></td>
+<td>read, write</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AutoAdjustAOIHeight</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AutoAdjustAOIOffsetX</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AutoAdjustAOIOffsetY</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>AutoAdjustAOIWidth</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ChunkEnableTimestamp</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>Read-only on firmware 1.0.1-EAP1.</td>
+</tr>
+<tr>
+<td><code>ComponentEnableConfidence</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ComponentEnableFractional</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ComponentEnableHDR</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ComponentEnableIntensity</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ComponentEnableRange</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ConfidenceFilter</code></td>
+<td>read, write</td>
+<td><code>bool</code></td>
+<td><code>True</code> enables, <code>False</code> disables.</td>
+</tr>
+<tr>
+<td><code>ConfidenceThreshold</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>0 to 255.</td>
+</tr>
+<tr>
+<td><code>Decimation</code></td>
+<td>read, write, limits</td>
+<td><code>Decimation</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>DeviceFirmwareVersion</code></td>
+<td>read</td>
+<td><code>str</code></td>
+<td>Firmware version of the sensor.</td>
+</tr>
+<tr>
+<td><code>DeviceHwID</code></td>
+<td>read</td>
+<td><code>str</code></td>
+<td>Hardware ID of the sensor.</td>
+</tr>
+<tr>
+<td><code>DeviceMACAddress</code></td>
+<td>read</td>
+<td><code>str</code></td>
+<td>MAC address of the sensor.</td>
+</tr>
+<tr>
+<td><code>DeviceModelName</code></td>
+<td>read</td>
+<td><code>str</code></td>
+<td>Order number of the sensor.</td>
+</tr>
+<tr>
+<td><code>DeviceReset</code></td>
+<td>write</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>DeviceSerialNumber</code></td>
+<td>read</td>
+<td><code>str</code></td>
+<td>Serial number of the sensor.</td>
+</tr>
+<tr>
+<td><code>DeviceVendorName</code></td>
+<td>read</td>
+<td><code>str</code></td>
+<td>Name of the manufacturer.</td>
+</tr>
+<tr>
+<td><code>DeviceVersion</code></td>
+<td>read</td>
+<td><code>str</code></td>
+<td>Device version of the sensor.</td>
+</tr>
+<tr>
+<td><code>EA1LineMode</code></td>
+<td>read, write, limits</td>
+<td><code>LineMode</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EA1LineSource</code></td>
+<td>read, write, limits</td>
+<td><code>LineSource</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EA2LineMode</code></td>
+<td>read, write, limits</td>
+<td><code>LineMode</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EA2LineSource</code></td>
+<td>read, write, limits</td>
+<td><code>LineSource</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EA3LineMode</code></td>
+<td>read, write, limits</td>
+<td><code>LineMode</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EA3LineSource</code></td>
+<td>read, write, limits</td>
+<td><code>LineSource</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EA4LineMode</code></td>
+<td>read, write, limits</td>
+<td><code>LineMode</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EA4LineSource</code></td>
+<td>read, write, limits</td>
+<td><code>LineSource</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Engine3D</code></td>
+<td>read, write, limits</td>
+<td><code>Engine3D</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ExposureTime</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>Positive integer, in µs.</td>
+</tr>
+<tr>
+<td><code>ExtendedWorkingArea</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td><code>True</code> enables, <code>False</code> disables.</td>
+</tr>
+<tr>
+<td><code>ExtrinsicCameraParameters</code></td>
+<td>read</td>
+<td><code>ExtrinsicCameraParameters</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Gain</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>0 to 100.</td>
+</tr>
+<tr>
+<td><code>HDRMode</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Height</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>Effective height in pixels used for the point cloud reconstruction.</td>
+</tr>
+<tr>
+<td><code>InputQueueCounter</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>InputQueueSize</code></td>
+<td>read, write</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>IntrinsicCameraParameters</code></td>
+<td>read</td>
+<td><code>IntrinsicCameraParameters</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>LEDActivate</code></td>
+<td>read, write</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>LightBrightness</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>0 to 100.</td>
+</tr>
+<tr>
+<td><code>LostFramesDevice</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>LostFramesSDK</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>LostFramesTotal</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>MedianFilter</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>OutlierFilter</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>OutlierFilterMinCluster</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>OutlierFilterSigma</code></td>
+<td>read, write, limits</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>OutputQueueCounter</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>OutputQueueSize</code></td>
+<td>read, write</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>PayloadSize</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>PixelFormatIntensity</code></td>
+<td>read, write</td>
+<td><code>PixelFormatIntensity</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>PixelFormatRange</code></td>
+<td>read, write</td>
+<td><code>PixelFormatRange</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Projection2D</code></td>
+<td>read, write, limits</td>
+<td><code>Projection2D</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ResetOutputQueue</code></td>
+<td>write</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>ResetStreamStatistics</code></td>
+<td>write</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMaxA</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMaxB</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMaxC</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMaxStartA</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMaxStartB</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMinA</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMinB</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMinC</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMinStartA</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Scan3dAxisMinStartB</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>SensorEnable</code></td>
+<td>read, write</td>
+<td><code>SensorEnable</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>SensorHeight</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>Full-resolution height of the camera in pixels.</td>
+</tr>
+<tr>
+<td><code>SensorWidth</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>Full-resolution width of the camera in pixels.</td>
+</tr>
+<tr>
+<td><code>SmoothingFilter</code></td>
+<td>read, write, limits</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>SmoothingFilterKernel</code></td>
+<td>read, write, limits</td>
+<td><code>SmoothingFilterKernel</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>SoftwareTrigger</code></td>
+<td>write</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>StackSize</code></td>
+<td>read, write, limits</td>
+<td><code>StackSize</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>StreamProcessFrequency</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>StreamReceiveBitrate</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>StreamReceiveFrequency</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>TemperatureCPU</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>TemperatureImageSensor</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>TemperatureInternalHousing</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>TemperatureLED</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>TemperatureLightEngine</code></td>
+<td>read</td>
+<td><code>float</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Timer0Delay</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Timer0Duration</code></td>
+<td>read, write, limits</td>
+<td><code>int</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Timer0Source</code></td>
+<td>read, write, limits</td>
+<td><code>TimerTriggerSource</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>TriggerSource</code></td>
+<td>read, write, limits</td>
+<td><code>TriggerSource</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>UserLED</code></td>
+<td>read, write, limits</td>
+<td><code>UserLED</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>UserSetCurrent</code></td>
+<td>read</td>
+<td><code>UserSet</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>UserSetDefault</code></td>
+<td>read, write, limits</td>
+<td><code>UserSet</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>UserSetLoad</code></td>
+<td>write</td>
+<td><code>UserSet</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>UserSetSave</code></td>
+<td>write</td>
+<td><code>UserSet</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Width</code></td>
+<td>read</td>
+<td><code>int</code></td>
+<td>Effective width in pixels used for the point cloud reconstruction.</td>
+</tr>
+<tr>
+<td><code>WorkingAreaCFilter</code></td>
+<td>read, write</td>
+<td><code>bool</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>WorkingAreaCMax</code></td>
+<td>read, write</td>
+<td><code>int</code></td>
+<td>Z (C) working-range limit.</td>
+</tr>
+<tr>
+<td><code>WorkingAreaCMin</code></td>
+<td>read, write</td>
+<td><code>int</code></td>
+<td>Z (C) working-range limit.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="sec static" id="types" aria-labelledby="h-types"><h2 id="h-types"><span class="num">C</span><span>Types</span></h2><p>Fields of the data classes and structures that PyM3DS returns. The descriptions come from the comments in the source; a dash means the source has none.</p>
+<section class="sub" id="types-m3ds-attributes" data-toc><h3>M3DS attributes</h3><p><a href="#m3ds-connect"><code>M3DS.connect</code></a> fills these attributes and <a href="#m3ds-disconnect"><code>M3DS.disconnect</code></a> clears them; until then the strings are empty and the sizes are 0.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ip</code></td>
+<td><code>bytes</code></td>
+<td>IP address of the sensor.</td>
+</tr>
+<tr>
+<td><code>article_number</code></td>
+<td><code>str</code></td>
+<td>Order number (article number) of the sensor.</td>
+</tr>
+<tr>
+<td><code>serial_number</code></td>
+<td><code>str</code></td>
+<td>Serial number of the sensor.</td>
+</tr>
+<tr>
+<td><code>producer</code></td>
+<td><code>str</code></td>
+<td>Producer of the sensor.</td>
+</tr>
+<tr>
+<td><code>firmware_version</code></td>
+<td><code>str</code></td>
+<td>Firmware version of the sensor.</td>
+</tr>
+<tr>
+<td><code>hardware_id</code></td>
+<td><code>str</code></td>
+<td>Hardware ID of the sensor.</td>
+</tr>
+<tr>
+<td><code>hardware_version</code></td>
+<td><code>str</code></td>
+<td>Hardware version of the sensor.</td>
+</tr>
+<tr>
+<td><code>mac</code></td>
+<td><code>str</code></td>
+<td>MAC address of the sensor.</td>
+</tr>
+<tr>
+<td><code>camera_width</code></td>
+<td><code>int</code></td>
+<td>Full-resolution width of the camera in pixels.</td>
+</tr>
+<tr>
+<td><code>camera_height</code></td>
+<td><code>int</code></td>
+<td>Full-resolution height of the camera in pixels.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="sub" id="types-sensorinfo" data-toc><h3>SensorInfo</h3><p>Returned by <a href="#get_device_info"><code>get_device_info</code></a>.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>serial_number</code></td>
+<td><code>str</code></td>
+<td>Device serial number.</td>
+</tr>
+<tr>
+<td><code>article_number</code></td>
+<td><code>str</code></td>
+<td>Order/article number (model).</td>
+</tr>
+<tr>
+<td><code>mac</code></td>
+<td><code>str</code></td>
+<td>MAC address.</td>
+</tr>
+<tr>
+<td><code>ip</code></td>
+<td><code>str</code></td>
+<td>IPv4 address.</td>
+</tr>
+<tr>
+<td><code>netmask</code></td>
+<td><code>str</code></td>
+<td>Subnet mask.</td>
+</tr>
+<tr>
+<td><code>gateway</code></td>
+<td><code>str</code></td>
+<td>Default gateway.</td>
+</tr>
+<tr>
+<td><code>device_type</code></td>
+<td><code>str</code></td>
+<td>Device type, e.g. &quot;3D Sensor&quot;.</td>
+</tr>
+<tr>
+<td><code>device_state</code></td>
+<td><code>str</code></td>
+<td>Discovery state, e.g. &quot;ACTIVE&quot;.</td>
+</tr>
+<tr>
+<td><code>firmware_version</code></td>
+<td><code>str</code></td>
+<td>Firmware version.</td>
+</tr>
+<tr>
+<td><code>hardware_version</code></td>
+<td><code>str</code></td>
+<td>Hardware version.</td>
+</tr>
+<tr>
+<td><code>user_defined_name</code></td>
+<td><code>str</code></td>
+<td>User-assigned device name.</td>
+</tr>
+<tr>
+<td><code>connected_to</code></td>
+<td><code>str</code></td>
+<td>Host currently holding the device, if any.</td>
+</tr>
+<tr>
+<td><code>authentication</code></td>
+<td><code>bool</code></td>
+<td>Whether the device requires authentication.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="sub" id="types-componentinfo" data-toc><h3>ComponentInfo</h3><p>Returned by <a href="#frame-get_component_info_by_type"><code>Frame.get_component_info_by_type</code></a>, <a href="#frame-get_component_info_by_index"><code>Frame.get_component_info_by_index</code></a> and <a href="#frame-list_components"><code>Frame.list_components</code></a>. A <code>ctypes</code> structure; integer fields read as <code>int</code>, <code>format_name</code> as <code>bytes</code>.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>struct_size</code></td>
+<td><code>c_uint32</code></td>
+<td>Size of the structure; the constructor sets it, the SDK writes the number of bytes it filled.</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td><code>c_uint32</code></td>
+<td>Component index, echoed back.</td>
+</tr>
+<tr>
+<td><code>data_size_bytes</code></td>
+<td><code>c_uint64</code></td>
+<td>Exact buffer size needed to read this component.</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td><code>c_uint64</code></td>
+<td>Acquisition timestamp in nanoseconds.</td>
+</tr>
+<tr>
+<td><code>type_id</code></td>
+<td><code>c_int64</code></td>
+<td>1=Intensity, 4=Range, 6=Confidence, 0x8001=Metadata.</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td><code>c_int32</code></td>
+<td>Pixel format code, e.g. POINTCLOUD_ABC32F.</td>
+</tr>
+<tr>
+<td><code>width</code></td>
+<td><code>c_uint32</code></td>
+<td>2D: pixels per row. 1D: element count.</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td><code>c_uint32</code></td>
+<td>2D: number of rows. 1D: 1.</td>
+</tr>
+<tr>
+<td><code>bits_per_pixel</code></td>
+<td><code>c_uint32</code></td>
+<td>Total bits per pixel across all channels.</td>
+</tr>
+<tr>
+<td><code>region_offset_x</code></td>
+<td><code>c_uint32</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>region_offset_y</code></td>
+<td><code>c_uint32</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>part_count</code></td>
+<td><code>c_uint32</code></td>
+<td>&gt; 1 for a planar (multi-part) component.</td>
+</tr>
+<tr>
+<td><code>padding_x</code></td>
+<td><code>c_uint16</code></td>
+<td>Trailing padding bytes per row.</td>
+</tr>
+<tr>
+<td><code>padding_y</code></td>
+<td><code>c_uint16</code></td>
+<td>Trailing padding rows.</td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td><code>c_int16</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>source_id</code></td>
+<td><code>c_int16</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>region_id</code></td>
+<td><code>c_int16</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>is_chunk</code></td>
+<td><code>c_uint8</code></td>
+<td>1 = chunk/metadata component, not image data.</td>
+</tr>
+<tr>
+<td><code>is_valid</code></td>
+<td><code>c_uint8</code></td>
+<td>0 = decoder flagged this component malformed.</td>
+</tr>
+<tr>
+<td><code>format_name</code></td>
+<td><code>c_char * 64</code></td>
+<td>E.g. &quot;Coord3D_ABC32f&quot;.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="sub" id="types-chunkinfo" data-toc><h3>ChunkInfo</h3><p>Returned by <a href="#frame-list_chunks"><code>Frame.list_chunks</code></a>.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index</code></td>
+<td><code>int</code></td>
+<td>Position within the frame's chunk list.</td>
+</tr>
+<tr>
+<td><code>chunk_id</code></td>
+<td><code>int</code></td>
+<td>Semantic chunk id; compares equal to <code>ChunkId</code>, e.g. <code>ChunkId.TIMESTAMP</code>.</td>
+</tr>
+<tr>
+<td><code>size_bytes</code></td>
+<td><code>int</code></td>
+<td>Exact buffer size needed to read this chunk.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="sub" id="types-intrinsiccameraparameters" data-toc><h3>IntrinsicCameraParameters</h3><p>Returned by <code>GetIntrinsicCameraParameters</code>.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alpha</code></td>
+<td><code>float</code></td>
+<td>Skew coefficient.</td>
+</tr>
+<tr>
+<td><code>focal_length_x</code></td>
+<td><code>float</code></td>
+<td>Focal length, x (pixels).</td>
+</tr>
+<tr>
+<td><code>focal_length_y</code></td>
+<td><code>float</code></td>
+<td>Focal length, y (pixels).</td>
+</tr>
+<tr>
+<td><code>k1</code></td>
+<td><code>float</code></td>
+<td>Radial distortion coefficient 1.</td>
+</tr>
+<tr>
+<td><code>k2</code></td>
+<td><code>float</code></td>
+<td>Radial distortion coefficient 2.</td>
+</tr>
+<tr>
+<td><code>k3</code></td>
+<td><code>float</code></td>
+<td>Radial distortion coefficient 3.</td>
+</tr>
+<tr>
+<td><code>optical_center_x</code></td>
+<td><code>float</code></td>
+<td>Principal point, x (pixels).</td>
+</tr>
+<tr>
+<td><code>optical_center_y</code></td>
+<td><code>float</code></td>
+<td>Principal point, y (pixels).</td>
+</tr>
+<tr>
+<td><code>p1</code></td>
+<td><code>float</code></td>
+<td>Tangential distortion coefficient 1.</td>
+</tr>
+<tr>
+<td><code>p2</code></td>
+<td><code>float</code></td>
+<td>Tangential distortion coefficient 2.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="sub" id="types-extrinsiccameraparameters" data-toc><h3>ExtrinsicCameraParameters</h3><p>Returned by <code>GetExtrinsicCameraParameters</code>. The 4×4 homogeneous extrinsic camera matrix in row-major order.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m00</code></td>
+<td><code>float</code></td>
+<td>Row 0, column 0 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m01</code></td>
+<td><code>float</code></td>
+<td>Row 0, column 1 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m02</code></td>
+<td><code>float</code></td>
+<td>Row 0, column 2 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m03</code></td>
+<td><code>float</code></td>
+<td>Row 0, column 3 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m10</code></td>
+<td><code>float</code></td>
+<td>Row 1, column 0 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m11</code></td>
+<td><code>float</code></td>
+<td>Row 1, column 1 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m12</code></td>
+<td><code>float</code></td>
+<td>Row 1, column 2 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m13</code></td>
+<td><code>float</code></td>
+<td>Row 1, column 3 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m20</code></td>
+<td><code>float</code></td>
+<td>Row 2, column 0 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m21</code></td>
+<td><code>float</code></td>
+<td>Row 2, column 1 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m22</code></td>
+<td><code>float</code></td>
+<td>Row 2, column 2 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m23</code></td>
+<td><code>float</code></td>
+<td>Row 2, column 3 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m30</code></td>
+<td><code>float</code></td>
+<td>Row 3, column 0 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m31</code></td>
+<td><code>float</code></td>
+<td>Row 3, column 1 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m32</code></td>
+<td><code>float</code></td>
+<td>Row 3, column 2 of the matrix.</td>
+</tr>
+<tr>
+<td><code>m33</code></td>
+<td><code>float</code></td>
+<td>Row 3, column 3 of the matrix.</td>
+</tr>
+</tbody>
+</table></div>
+</section></section><section class="sec static" id="enums" aria-labelledby="h-enums"><h2 id="h-enums"><span class="num">D</span><span>Enums</span></h2><p>All enums can be imported from <code>PyM3DS</code>, e.g. <code>from PyM3DS import TriggerSource</code>. <code>SensorStatus</code> is an <code>IntFlag</code> and <code>ChunkId</code> is an <code>IntEnum</code>, so it compares equal to <code>ChunkInfo.chunk_id</code>; the other enums are plain <code>Enum</code> classes.</p>
+<section class="sub" id="enums-enum-values" data-toc><h3>Enum values</h3><div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Enum</th>
+<th>Members</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AcquisitionEngine</code></td>
+<td><code class="m">ACQUISITION_ENGINE_2D</code> = 0, <code class="m">ACQUISITION_ENGINE_3D</code> = 1</td>
+<td><code>AcquisitionEngine</code></td>
+</tr>
+<tr>
+<td><code>AcquisitionMode</code></td>
+<td><code>CONTINUOUS</code> = 0, <code class="m">SINGLE_FRAME</code> = 1</td>
+<td><code>AcquisitionMode</code></td>
+</tr>
+<tr>
+<td><code>AcquisitionPriority</code></td>
+<td><code>ACCURATE</code> = 1, <code>FAST</code> = 2, <code>INDIVIDUAL</code> = 0</td>
+<td><code>AcquisitionPriority</code></td>
+</tr>
+<tr>
+<td><code>ComponentType</code></td>
+<td><code>CONFIDENCE</code> = 6, <code>INTENSITY</code> = 1, <code>RANGE</code> = 4</td>
+<td><a href="#frame-get_component_by_type"><code>Frame.get_component_by_type</code></a>, <a href="#frame-get_component_info_by_type"><code>Frame.get_component_info_by_type</code></a>, <code>ComponentInfo.type_id</code></td>
+</tr>
+<tr>
+<td><code>Decimation</code></td>
+<td><code>OFF</code> = 1, <code>ON</code> = 2</td>
+<td><code>Decimation</code></td>
+</tr>
+<tr>
+<td><code>LineMode</code></td>
+<td><code>INPUT</code> = 0, <code>OUTPUT</code> = 1</td>
+<td><code>EA1LineMode</code>, <code>EA2LineMode</code>, <code>EA3LineMode</code>, <code>EA4LineMode</code></td>
+</tr>
+<tr>
+<td><code>LineSource</code></td>
+<td><code class="m">FRAME_ACTIVE</code> = 0, <code class="m">SENSOR_BUSY</code> = 1, <code>TIMER0</code> = 2</td>
+<td><code>EA1LineSource</code>, <code>EA2LineSource</code>, <code>EA3LineSource</code>, <code>EA4LineSource</code></td>
+</tr>
+<tr>
+<td><code>EncoderResetActivation</code></td>
+<td><code class="m">ANY_EDGE</code> = 0, <code class="m">FALLING_EDGE</code> = 2, <code class="m">RISING_EDGE</code> = 1</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EncoderResetSource</code></td>
+<td><code>LINE1</code> = 1, <code>LINE2</code> = 2, <code>LINE3</code> = 3, <code>LINE4</code> = 4, <code>SOFTWARE</code> = 0</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>EncoderSource</code></td>
+<td><code>DISABLED</code> = 0, <code>LINE1</code> = 1, <code>LINE2</code> = 2, <code>LINE3</code> = 3, <code>LINE4</code> = 4</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>Engine3D</code></td>
+<td><code>PHASE</code> = 1, <code>STRIPE</code> = 0</td>
+<td><code>Engine3D</code></td>
+</tr>
+<tr>
+<td><code>PixelFormatIntensity</code></td>
+<td><code>MONO12</code> = 0, <code>MONO8</code> = 1</td>
+<td><code>PixelFormatIntensity</code></td>
+</tr>
+<tr>
+<td><code>PixelFormatRange</code></td>
+<td><code class="m">COORD3D_ABC16</code> = 1, <code class="m">COORD3D_ABC32F</code> = 0</td>
+<td><code>PixelFormatRange</code></td>
+</tr>
+<tr>
+<td><code>Projection2D</code></td>
+<td><code>CROSSHAIR</code> = 1, <code>SOLID</code> = 0</td>
+<td><code>Projection2D</code></td>
+</tr>
+<tr>
+<td><code>SensorEnable</code></td>
+<td><code>DISABLED</code> = 0, <code>LINE1</code> = 1, <code>LINE2</code> = 2, <code>LINE3</code> = 3, <code>LINE4</code> = 4</td>
+<td><code>SensorEnable</code></td>
+</tr>
+<tr>
+<td><code>SensorMode</code></td>
+<td><code>FRACTIONAL</code> = 3, <code>FREERUN</code> = 2, <code>PATTERN</code> = 1, <code>POINTCLOUD</code> = 4, <code class="m">STATIC_ASYNC</code> = 5, <code class="m">STATIC_SYNC</code> = 0</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>SmoothingFilterKernel</code></td>
+<td><code>THREE</code> = 3, <code>FIVE</code> = 5, <code>SEVEN</code> = 7, <code>NINE</code> = 9</td>
+<td><code>SmoothingFilterKernel</code></td>
+</tr>
+<tr>
+<td><code>StackSize</code></td>
+<td><code class="m">STACK_SIZE_14</code> = 14, <code class="m">STACK_SIZE_23</code> = 23, <code class="m">STACK_SIZE_26</code> = 26</td>
+<td><code>StackSize</code></td>
+</tr>
+<tr>
+<td><code>TimerTriggerSource</code></td>
+<td><code class="m">FRAME_END</code> = 1, <code class="m">FRAME_START</code> = 0</td>
+<td><code>Timer0Source</code></td>
+</tr>
+<tr>
+<td><code>TriggerSource</code></td>
+<td><code>INTERNAL</code> = 0, <code>SOFTWARE</code> = 1, <code>LINE1</code> = 2, <code>LINE2</code> = 3, <code>LINE3</code> = 4, <code>LINE4</code> = 5</td>
+<td><code>TriggerSource</code></td>
+</tr>
+<tr>
+<td><code>UserLED</code></td>
+<td><code>GREEN</code> = 1, <code>OFF</code> = 0, <code>ORANGE</code> = 3, <code>RED</code> = 2</td>
+<td><code>UserLED</code></td>
+</tr>
+<tr>
+<td><code>UserSet</code></td>
+<td><code>DEFAULT</code> = 0, <code>DARK</code> = 1, <code>REFLECTIVE</code> = 2, <code>TRANSLUCENT</code> = 3, <code>ACCURATE</code> = 4</td>
+<td><code>UserSetCurrent</code>, <code>UserSetDefault</code>, <code>UserSetLoad</code>, <code>UserSetSave</code></td>
+</tr>
+<tr>
+<td><code>ChunkId</code></td>
+<td><code>TIMESTAMP</code> = 0x4E545054, <code>CRC32</code> = 0x43523332, <code>OVERTRIGGER</code> = 0x4F565452</td>
+<td><a href="#frame-get_chunk_by_id"><code>Frame.get_chunk_by_id</code></a>, <code>ChunkInfo.chunk_id</code></td>
+</tr>
+<tr>
+<td><code>SensorStatus</code></td>
+<td><code>DISCONNECTED</code> = 0x0, <code>CONNECTED</code> = 0x1</td>
+<td><a href="#m3ds-get_sensor_status"><code>M3DS.get_sensor_status</code></a>, <a href="#m3ds-is_connected"><code>M3DS.is_connected</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<p>No command uses <code>EncoderResetActivation</code>, <code>EncoderResetSource</code>, <code>EncoderSource</code> and <code>SensorMode</code>.</p>
+</section><section class="sub" id="enums-sensorretcode" data-toc><h3>SensorRetcode</h3><p>Return codes of the M3DS SDK. <code>Set</code> methods and <a href="#m3ds-write_data"><code>M3DS.write_data</code></a> return <code>SensorRetcode.OK</code>; any other code raises <code>LowLevelException</code>, whose <code>return_code</code> attribute holds the <code>SensorRetcode</code>. The numbers come from the SDK header <code>error_codes.h</code>.</p>
+<div class="wg-scroll"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Code</th>
+<th>SDK name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OK</code></td>
+<td>0</td>
+<td><code class="m">WE_OK</code></td>
+</tr>
+<tr>
+<td><code class="m">INVALID_HANDLE</code></td>
+<td>-1</td>
+<td><code class="m">WE_ERR_INVALID_HANDLE</code></td>
+</tr>
+<tr>
+<td><code class="m">NOT_CONNECTED</code></td>
+<td>-2</td>
+<td><code class="m">WE_ERR_NOT_CONNECTED</code></td>
+</tr>
+<tr>
+<td><code>TIMEOUT</code></td>
+<td>-3</td>
+<td><code class="m">WE_ERR_TIMEOUT</code></td>
+</tr>
+<tr>
+<td><code>UNHANDLED</code></td>
+<td>-4</td>
+<td><code class="m">WE_ERR_UNHANDLED</code></td>
+</tr>
+<tr>
+<td><code class="m">ARGUMENT_NULLPTR</code></td>
+<td>-101</td>
+<td><code class="m">WE_ERR_ARGUMENT_NULLPTR</code></td>
+</tr>
+<tr>
+<td><code class="m">ARGUMENT_OUT_OF_RANGE</code></td>
+<td>-102</td>
+<td><code class="m">WE_ERR_ARGUMENT_OUT_OF_RANGE</code></td>
+</tr>
+<tr>
+<td><code class="m">ARGUMENT_INVALID</code></td>
+<td>-103</td>
+<td><code class="m">WE_ERR_ARGUMENT_INVALID</code></td>
+</tr>
+<tr>
+<td><code class="m">RETURN_BUFFER_TOO_SMALL</code></td>
+<td>-104</td>
+<td><code class="m">WE_ERR_RETURN_BUFFER_TOO_SMALL</code></td>
+</tr>
+<tr>
+<td><code class="m">FEATURE_NOT_FOUND</code></td>
+<td>-105</td>
+<td><code class="m">WE_ERR_FEATURE_NOT_FOUND</code></td>
+</tr>
+<tr>
+<td><code class="m">FEATURE_NOT_WRITEABLE</code></td>
+<td>-106</td>
+<td><code class="m">WE_ERR_FEATURE_NOT_WRITEABLE</code></td>
+</tr>
+<tr>
+<td><code class="m">FEATURE_NOT_READABLE</code></td>
+<td>-107</td>
+<td><code class="m">WE_ERR_FEATURE_NOT_READABLE</code></td>
+</tr>
+<tr>
+<td><code class="m">DEVICE_BUSY</code></td>
+<td>-108</td>
+<td><code class="m">WE_ERR_DEVICE_BUSY</code></td>
+</tr>
+<tr>
+<td><code class="m">FEATURE_NOT_AVAILABLE</code></td>
+<td>-109</td>
+<td><code class="m">WE_ERR_FEATURE_NOT_AVAILABLE</code></td>
+</tr>
+<tr>
+<td><code class="m">SOCKET_COMMUNICATION</code></td>
+<td>-201</td>
+<td><code class="m">WE_ERR_SOCKET_COMMUNICATION</code></td>
+</tr>
+<tr>
+<td><code class="m">DATA_NOT_AVAILABLE</code></td>
+<td>-202</td>
+<td><code class="m">WE_ERR_DATA_NOT_AVAILABLE</code></td>
+</tr>
+<tr>
+<td><code class="m">NOT_AUTHORIZED</code></td>
+<td>-203</td>
+<td><code class="m">WE_ERR_NOT_AUTHORIZED</code></td>
+</tr>
+<tr>
+<td><code class="m">PROTOCOL_ERROR</code></td>
+<td>-204</td>
+<td><code class="m">WE_ERR_PROTOCOL_ERROR</code></td>
+</tr>
+<tr>
+<td><code class="m">DATA_STREAM_ERROR</code></td>
+<td>-301</td>
+<td><code class="m">WE_ERR_DATA_STREAM_ERROR</code></td>
+</tr>
+<tr>
+<td><code class="m">DATA_CORRUPTION</code></td>
+<td>-302</td>
+<td><code class="m">WE_ERR_DATA_CORRUPTION</code></td>
+</tr>
+<tr>
+<td><code class="m">PROCESSING_FAILED</code></td>
+<td>-303</td>
+<td><code class="m">WE_ERR_PROCESSING_FAILED</code></td>
+</tr>
+<tr>
+<td><code class="m">INSUFFICIENT_MEMORY</code></td>
+<td>-304</td>
+<td><code class="m">WE_ERR_INSUFFICIENT_MEMORY</code></td>
+</tr>
+<tr>
+<td><code class="m">FILE_NOT_FOUND</code></td>
+<td>-401</td>
+<td><code class="m">WE_ERR_FILE_NOT_FOUND</code></td>
+</tr>
+<tr>
+<td><code class="m">FILE_ACCESS_DENIED</code></td>
+<td>-402</td>
+<td><code class="m">WE_ERR_FILE_ACCESS_DENIED</code></td>
+</tr>
+<tr>
+<td><code class="m">FILE_WRITE_ERROR</code></td>
+<td>-403</td>
+<td><code class="m">WE_ERR_FILE_WRITE_ERROR</code></td>
+</tr>
+<tr>
+<td><code class="m">FILE_READ_ERROR</code></td>
+<td>-404</td>
+<td><code class="m">WE_ERR_FILE_READ_ERROR</code></td>
+</tr>
+<tr>
+<td><code class="m">FILE_FORMAT_INVALID</code></td>
+<td>-405</td>
+<td><code class="m">WE_ERR_FILE_FORMAT_INVALID</code></td>
+</tr>
+<tr>
+<td><code class="m">CALIBRATION_FAILED</code></td>
+<td>-501</td>
+<td><code class="m">WE_ERR_CALIBRATION_FAILED</code></td>
+</tr>
+<tr>
+<td><code class="m">CALIBRATION_DATA_INVALID</code></td>
+<td>-502</td>
+<td><code class="m">WE_ERR_CALIBRATION_DATA_INVALID</code></td>
+</tr>
+<tr>
+<td><code class="m">CALIBRATION_NOT_FOUND</code></td>
+<td>-503</td>
+<td><code class="m">WE_ERR_CALIBRATION_NOT_FOUND</code></td>
+</tr>
+</tbody>
+</table></div>
+</section></section></main>
+</div>
+
+<footer class="wg-footer">
+  <div class="wg-container">&copy; wenglor sensoric group<br><small>PyM3DS 1.0.0.1, generated on 2026-11-30</small></div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ---- TOC: always open on desktop (>= 992px, the theme's breakpoint), collapsible on small screens ---- */
+  const toc = $('.toc-details');
+  const mq = matchMedia('(min-width: 992px)');
+  if (toc) {
+    const syncToc = () => { toc.open = mq.matches; };
+    syncToc();
+    mq.addEventListener('change', syncToc);
+    toc.addEventListener('click', e => { if (!mq.matches && e.target.closest('a')) toc.open = false; });
+  }
+
+  const chips = new Map($$('.chapbar a').map(a => [a.getAttribute('href').slice(1), a]));
+
+  /* ---- Filter (API references only): matches name, description and parameter names (data-search) ---- */
+  const input = $('#q');
+  if (input) {
+    const fns = $$('.fn');
+    const navItems = new Map($$('.group li[data-for]').map(li => [li.dataset.for, li]));
+    const sections = $$('.sec:not(.static)');
+    const groups = $$('.group[data-sec]');
+    const empty = $('#empty');
+    const index = $('#index');
+    let timer;
+
+    const applyFilter = () => {
+      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const fn of fns) {
+        const hit = terms.every(t => fn.dataset.search.includes(t));
+        fn.hidden = !hit;
+        const li = navItems.get(fn.id);
+        if (li) li.hidden = !hit;
+        if (hit) visible++;
+      }
+      // Hide a chapter (and its TOC group) when none of its items match
+      for (const sec of sections) sec.hidden = !$$('.fn:not([hidden])', sec).length;
+      for (const g of groups) g.hidden = !$$('li:not([hidden])', g).length;
+      empty.hidden = visible > 0;
+      if (!visible) empty.textContent = `Nothing matches "${input.value.trim()}". Try a shorter term.`;
+      // Chapter bar: hide chips of emptied chapters; the quick index is hidden while filtering
+      for (const [id, chip] of chips) {
+        const sec = document.getElementById(id);
+        if (sec && sec.classList.contains('sec') && !sec.classList.contains('static')) chip.hidden = sec.hidden;
+      }
+      if (index) index.hidden = terms.length > 0;
+      if (toc && !mq.matches && terms.length) toc.open = true;   // small screens: show the filtered list
+    };
+    // Debounce: filtering a few dozen nodes is cheap, but there is no reason to run it on every keystroke
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(applyFilter, 80); });
+  }
+
+  /* ---- Mark the entry currently in view in the TOC (the theme styles aria-current="true") ---- */
+  const links = new Map($$('.wg-toc a').map(a => [a.getAttribute('href').slice(1), a]));
+  let current;
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      const a = links.get(en.target.id);
+      if (!a || a === current) continue;
+      if (current) current.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'true');
+      current = a;
+    }
+  }, { rootMargin: '-15% 0px -75% 0px' });   // a thin band near the top of the viewport
+  $$('[data-toc]').forEach(el => io.observe(el));
+
+  /* ---- Mark the chapter in view in the chapter bar ---- */
+  let chipNow;
+  const chapIo = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      const chip = chips.get(en.target.id);
+      if (!en.isIntersecting || !chip || chip === chipNow) continue;
+      if (chipNow) chipNow.removeAttribute('aria-current');
+      chip.setAttribute('aria-current', 'true');
+      chipNow = chip;
+    }
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  $$('.sec').forEach(sec => chapIo.observe(sec));
+
+  /* ---- Copy buttons (event delegation: one listener for all code blocks) ---- */
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('.copy');
+    if (!btn) return;
+    const codeEl = $('code', btn.closest('.code'));
+    try {
+      await navigator.clipboard.writeText(codeEl.textContent);
+      btn.textContent = 'Copied';
+    } catch (err) {
+      // Clipboard API unavailable (e.g. plain http): select the text so Ctrl+C works
+      const r = document.createRange(); r.selectNodeContents(codeEl);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  });
+})();
+
+</script>
+</body>
+</html>

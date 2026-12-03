@@ -1,0 +1,10 @@
+PyM3DS
+Copyright (c) 2026 wenglor MEL GmbH
+
+The PyM3DS Python source code is licensed under the MIT License (see LICENSE).
+
+The wheels distributed for PyM3DS additionally contain the wenglor Sensor3D SDK
+library (libSensor3D.so / Sensor3d.dll). That library is not covered by the MIT
+License; it is licensed under the wenglor End User License Agreement, and its
+third-party components under their own licenses. The wheels include all of
+these license texts in PyM3DS/licenses/; the source repository does not.
